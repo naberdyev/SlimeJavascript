@@ -5,20 +5,66 @@ var KEY_W = 87;
 var KEY_SPACE = 32;
 
 var KEY_LEFT  = 37;
-var KEY_UP    = 38
-var KEY_RIGHT = 39
+var KEY_UP    = 38;
+var KEY_RIGHT = 39;
+var KEY_DOWN  = 40;
 
+var CODE_TO_KEY = {
+  KeyA: KEY_A,
+  KeyD: KEY_D,
+  KeyW: KEY_W,
+  Space: KEY_SPACE,
+  ArrowLeft: KEY_LEFT,
+  ArrowUp: KEY_UP,
+  ArrowRight: KEY_RIGHT,
+  ArrowDown: KEY_DOWN
+};
 
 var keysDown = {};
-addEventListener("keydown", function(e) {
-  //console.log("keydown '" + e.keyCode + "'");
-  if(e.keyCode == KEY_SPACE) {
-    spaceKeyDown();
-  } else {
-    keysDown[e.keyCode] = true;
+
+function resolveKeyCode(e) {
+  if (e.code && Object.prototype.hasOwnProperty.call(CODE_TO_KEY, e.code)) {
+    return CODE_TO_KEY[e.code];
+  }
+  return e.keyCode || e.which;
+}
+
+function isFormControl(target) {
+  if (!target || !target.tagName) return false;
+  var tag = target.tagName.toUpperCase();
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON";
+}
+
+function clearKeysDown() {
+  keysDown = {};
+}
+
+window.addEventListener("keydown", function(e) {
+  var key = resolveKeyCode(e);
+  var interactive = isFormControl(e.target);
+  if (!interactive && (key === KEY_SPACE || key === KEY_LEFT || key === KEY_UP || key === KEY_RIGHT || key === KEY_DOWN)) {
+    e.preventDefault();
+  }
+  if (key === KEY_SPACE) {
+    if (!interactive && !e.repeat && typeof spaceKeyDown === "function") {
+      spaceKeyDown();
+    }
+  } else if (key) {
+    keysDown[key] = true;
   }
 }, false);
-addEventListener("keyup", function(e) {
-    //console.log("keyup   '" + e.keyCode + "'");
-    keysDown[e.keyCode] = false;
+
+window.addEventListener("keyup", function(e) {
+  var key = resolveKeyCode(e);
+  if (key && key !== KEY_SPACE) {
+    keysDown[key] = false;
+  }
+}, false);
+
+window.addEventListener("blur", clearKeysDown, false);
+
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) {
+    clearKeysDown();
+  }
 }, false);

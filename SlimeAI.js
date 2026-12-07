@@ -39,7 +39,7 @@ function newSlimeAI(onLeft,name) {
 
 	this.ballToEnemyWall   = gameWidth - ball.x;
 	this.ballVXToEnemyWall = -ball.velocityX;
-	moveLogic(slimeLeft,slimeRight);
+	this.moveLogic(slimeLeft,slimeRight);
       } else {
         this.meToEnemyWall     = slimeRight.x;
         this.enemyToTheirWall  = slimeLeft.x;

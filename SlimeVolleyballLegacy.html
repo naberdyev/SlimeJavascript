@@ -198,6 +198,56 @@ input[type='checkbox'] {
   margin-right: 0.6em;
   vertical-align: middle;
 }
+#PauseDiv {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 8;
+}
+.pause-card {
+  background: #fff;
+  border: 3px solid #1f628d;
+  border-radius: 14px;
+  padding: 22px 32px;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  min-width: 230px;
+}
+.pause-title {
+  font-size: 32px;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+}
+.pause-hint {
+  font-size: 13px;
+  color: #475569;
+  margin: 0 0 18px 0;
+}
+.pause-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.pause-btn {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-width: 3px;
+  border-radius: 10px;
+}
+.pause-btn-secondary {
+  background: #64748b;
+  background-image: linear-gradient(to bottom, #64748b, #475569);
+  border-color: #334155;
+}
+.pause-btn-secondary:hover {
+  background: #7c8ea6;
+  background-image: linear-gradient(to bottom, #7c8ea6, #64748b);
+}
 </style>
 <script type="text/javascript" src="Input.js"></script>
 <script type="text/javascript" src="SlimeAI.js"></script>
@@ -323,11 +373,14 @@ function newLegacySlime(onLeft, radius, color) {
   };
 }
 
+var GAME_STATE_MENU = 0;
 var GAME_STATE_RUNNING = 1;
 var GAME_STATE_POINT_PAUSE = 2;
 var GAME_STATE_MENU_PAUSE = 3;
 var GAME_STATE_MENU_PAUSE_BETWEEN_POINTS = 4;
 var GAME_STATE_SHOW_WINNER = 5;
+var GAME_STATE_PAUSED = 6;
+var GAME_STATE_PAUSED_BETWEEN_POINTS = 7;
 
 // MENU DATA
 var menuDiv;
@@ -335,7 +388,7 @@ var smallMenuDiv;
 var onePlayer;
 var nextSlimeIndex;
 
-var gameState;
+var gameState = GAME_STATE_MENU;
 
 // RENDER DATA
 var ctx;
@@ -539,9 +592,9 @@ function applyScale() {
   }
 
   syncCanvasResolution();
-  if (gameState === GAME_STATE_RUNNING) {
+  if (gameState === GAME_STATE_RUNNING || gameState === GAME_STATE_PAUSED) {
     renderGame(accumulator / FIXED_STEP_MS);
-  } else if (gameState === GAME_STATE_POINT_PAUSE) {
+  } else if (gameState === GAME_STATE_POINT_PAUSE || gameState === GAME_STATE_PAUSED_BETWEEN_POINTS) {
     renderEndOfPoint();
   }
 }
@@ -680,7 +733,9 @@ function updateDevLevelUI() {
     gameState === GAME_STATE_RUNNING ||
     gameState === GAME_STATE_POINT_PAUSE ||
     gameState === GAME_STATE_MENU_PAUSE ||
-    gameState === GAME_STATE_MENU_PAUSE_BETWEEN_POINTS
+    gameState === GAME_STATE_MENU_PAUSE_BETWEEN_POINTS ||
+    gameState === GAME_STATE_PAUSED ||
+    gameState === GAME_STATE_PAUSED_BETWEEN_POINTS
   );
   for (var i = 0; i < devLevelBtns.length; i++) {
     devLevelBtns[i].classList.toggle('active', isPlayingAI && i === activeLevelIndex);
@@ -1091,6 +1146,93 @@ function animationLoop(timestamp) {
   }
 }
 
+function showPauseOverlay() {
+  var pauseDiv = document.getElementById('PauseDiv');
+  if (pauseDiv) {
+    pauseDiv.style.display = 'flex';
+  }
+}
+
+function hidePauseOverlay() {
+  var pauseDiv = document.getElementById('PauseDiv');
+  if (pauseDiv) {
+    pauseDiv.style.display = 'none';
+  }
+}
+
+function pauseGame() {
+  if (gameState !== GAME_STATE_RUNNING && gameState !== GAME_STATE_POINT_PAUSE) {
+    return;
+  }
+  stopLoop();
+  clearPointPauseTimer();
+  if (typeof clearKeysDown === 'function') {
+    clearKeysDown();
+  }
+  if (gameState === GAME_STATE_RUNNING) {
+    gameState = GAME_STATE_PAUSED;
+  } else {
+    gameState = GAME_STATE_PAUSED_BETWEEN_POINTS;
+  }
+  showPauseOverlay();
+  updateDevLevelUI();
+}
+
+function resumeGame() {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  hidePauseOverlay();
+  if (typeof clearKeysDown === 'function') {
+    clearKeysDown();
+  }
+  if (gameState === GAME_STATE_PAUSED) {
+    lastTimestamp = 0;
+    fpsFrames = 0;
+    fpsLastSample = 0;
+    gameState = GAME_STATE_RUNNING;
+    renderGame(accumulator / FIXED_STEP_MS);
+    startLoop();
+    updateDevLevelUI();
+  } else if (gameState === GAME_STATE_PAUSED_BETWEEN_POINTS) {
+    startNextPoint();
+  }
+}
+
+function returnToMenu() {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  stopLoop();
+  clearPointPauseTimer();
+  if (typeof clearKeysDown === 'function') {
+    clearKeysDown();
+  }
+  hidePauseOverlay();
+  var optDiv = document.getElementById('OptionsDiv');
+  if (optDiv) {
+    optDiv.style.display = 'none';
+  }
+  nextSlimeIndex = 0;
+  gameState = GAME_STATE_MENU;
+  canvas.style.display = 'none';
+  menuDiv.style.display = 'block';
+  toInitialMenu();
+}
+
+function escapeKeyDown() {
+  var optDiv = document.getElementById('OptionsDiv');
+  if (optDiv && optDiv.style.display === 'block') {
+    hideOptions();
+    return;
+  }
+  if (gameState === GAME_STATE_RUNNING || gameState === GAME_STATE_POINT_PAUSE) {
+    pauseGame();
+  } else if (gameState === GAME_STATE_PAUSED || gameState === GAME_STATE_PAUSED_BETWEEN_POINTS) {
+    resumeGame();
+  }
+}
+
 function spaceKeyDown() {
   if (gameState == GAME_STATE_SHOW_WINNER) {
     if (onePlayer && nextSlimeIndex >= slimeAIs.length) {
@@ -1106,6 +1248,7 @@ function endMatch() {
   gameState = GAME_STATE_SHOW_WINNER;
   stopLoop();
   clearPointPauseTimer();
+  hidePauseOverlay();
   if (onePlayer) {
     if (leftWon) {
       nextSlimeIndex++;
@@ -1377,6 +1520,7 @@ function bodyload() {
 function start(startAsOnePlayer) {
   stopLoop();
   clearPointPauseTimer();
+  hidePauseOverlay();
 
   onePlayer = startAsOnePlayer;
 
@@ -1434,6 +1578,8 @@ function start(startAsOnePlayer) {
 }
 
 function toInitialMenu() {
+  hidePauseOverlay();
+  gameState = GAME_STATE_MENU;
   activeLevelIndex = -1;
   updateDevLevelUI();
   menuDiv.innerHTML = '<div style="text-align:center;">' +
@@ -1474,15 +1620,18 @@ function hideOptions() {
   div.style.display = 'none';
   loadOptions();
   if (gameState == GAME_STATE_MENU_PAUSE) {
-    accumulator = 0;
     lastTimestamp = 0;
     fpsFrames = 0;
     fpsLastSample = 0;
     gameState = GAME_STATE_RUNNING;
-    renderGame(0);
+    renderGame(accumulator / FIXED_STEP_MS);
     startLoop();
   } else if (gameState == GAME_STATE_MENU_PAUSE_BETWEEN_POINTS) {
     startNextPoint();
+  } else if (gameState == GAME_STATE_PAUSED) {
+    renderGame(accumulator / FIXED_STEP_MS);
+  } else if (gameState == GAME_STATE_PAUSED_BETWEEN_POINTS) {
+    renderEndOfPoint();
   }
 }
 </script>
@@ -1493,6 +1642,16 @@ function hideOptions() {
   <div id="ScaleFrame">
     <div id="ContentDiv">
       <div id="GameContentDiv" style="position:relative;width:750px;height:375px;"></div>
+      <div id="PauseDiv" aria-label="Game paused">
+        <div class="pause-card">
+          <h2 class="pause-title">Paused</h2>
+          <p class="pause-hint">Press Esc to resume</p>
+          <div class="pause-actions">
+            <button id="ResumeBtn" class="btn pause-btn" type="button" onclick="resumeGame()">Resume</button>
+            <button id="PauseMenuBtn" class="btn pause-btn pause-btn-secondary" type="button" onclick="returnToMenu()">Menu</button>
+          </div>
+        </div>
+      </div>
       <div id="OptionsDiv" style="position:absolute;top:5px;left:0;right:0;width:400px;height:360px;margin:0 auto;background:#eee;display:none;border:3px solid #ca6;z-index:10;">
         <h2>Options</h2><hr/><br/>
         <span class="SmallButton" onclick="hideOptions()" style="position:absolute;top:5px;right:5px;font-weight:bold;">close</span>
@@ -1508,7 +1667,7 @@ function hideOptions() {
             <label style="cursor:pointer;"><input id="SlowMotion" type="checkbox">Slow Motion</label>
         </div>
       </div>
-      <span class="SmallButton" style="position:absolute;top:350px;left:10px;z-index:5;" onclick="showOptions()">
+      <span class="SmallButton" style="position:absolute;top:350px;left:10px;z-index:9;" onclick="showOptions()">
         Options
       </span>
     </div>

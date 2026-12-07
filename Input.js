@@ -8,6 +8,7 @@ var KEY_LEFT  = 37;
 var KEY_UP    = 38;
 var KEY_RIGHT = 39;
 var KEY_DOWN  = 40;
+var KEY_ESC   = 27;
 
 var CODE_TO_KEY = {
   KeyA: KEY_A,
@@ -17,7 +18,8 @@ var CODE_TO_KEY = {
   ArrowLeft: KEY_LEFT,
   ArrowUp: KEY_UP,
   ArrowRight: KEY_RIGHT,
-  ArrowDown: KEY_DOWN
+  ArrowDown: KEY_DOWN,
+  Escape: KEY_ESC
 };
 
 var keysDown = {};
@@ -41,6 +43,13 @@ function clearKeysDown() {
 
 window.addEventListener("keydown", function(e) {
   var key = resolveKeyCode(e);
+  if (key === KEY_ESC) {
+    if (!e.repeat && typeof escapeKeyDown === "function") {
+      e.preventDefault();
+      escapeKeyDown();
+    }
+    return;
+  }
   var interactive = isFormControl(e.target);
   if (!interactive && (key === KEY_SPACE || key === KEY_LEFT || key === KEY_UP || key === KEY_RIGHT || key === KEY_DOWN)) {
     e.preventDefault();
@@ -56,7 +65,7 @@ window.addEventListener("keydown", function(e) {
 
 window.addEventListener("keyup", function(e) {
   var key = resolveKeyCode(e);
-  if (key && key !== KEY_SPACE) {
+  if (key && key !== KEY_SPACE && key !== KEY_ESC) {
     keysDown[key] = false;
   }
 }, false);

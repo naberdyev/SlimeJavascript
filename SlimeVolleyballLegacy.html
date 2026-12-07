@@ -248,9 +248,465 @@ input[type='checkbox'] {
   background: #7c8ea6;
   background-image: linear-gradient(to bottom, #7c8ea6, #64748b);
 }
+#OptionsBtn {
+  position: absolute;
+  top: 350px;
+  left: 10px;
+  z-index: 9;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 16px;
+}
+#OptionsBtn .options-gear {
+  display: none;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+#OptionsDiv {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  right: 0;
+  width: 400px;
+  max-height: 360px;
+  margin: 0 auto;
+  background: #eee;
+  display: none;
+  border: 3px solid #ca6;
+  z-index: 10;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 6px 8px;
+}
+.options-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-weight: bold;
+}
+.options-body {
+  text-align: left;
+  margin: 10px;
+}
+.options-skin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.options-row-label {
+  font-weight: 700;
+  font-size: 14px;
+}
+.options-section-title {
+  margin: 12px 0 6px 0;
+  font-size: 14px;
+}
+.options-check {
+  display: block;
+  cursor: pointer;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+#NeonFpsBadge {
+  display: none;
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 7;
+  pointer-events: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f1eaff;
+  background: rgba(12, 6, 32, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 3px 8px;
+  backdrop-filter: blur(6px);
+}
+#NeonPointBanner {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 334px;
+  transform: translate(-50%, -50%);
+  z-index: 7;
+  pointer-events: none;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff6ff;
+  background: rgba(14, 6, 36, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 6px 18px;
+  box-shadow: 0 0 22px rgba(232, 72, 180, 0.34);
+  backdrop-filter: blur(8px);
+}
+.toolbar-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-right: 2px;
+}
+/* Classic menu/result parity (hidden enhancements enabled in Neon skin) */
+.menu-screen {
+  text-align: center;
+}
+.menu-kicker {
+  display: none;
+}
+.menu-title {
+  margin-top: 30px;
+  font-size: 70px;
+}
+.menu-btn {
+  display: inline-block;
+  margin: 20px 30px 20px 30px;
+  font-size: 40px;
+}
+.menu-controls-hint {
+  display: none;
+}
+.result-screen {
+  text-align: center;
+}
+.result-title {
+  margin: 50px 0 20px 0;
+  font-size: 70px;
+}
+.result-actions {
+  display: none;
+}
+
+/* ================================================================
+   Neon Synthwave UI Theme (body.skin-neon)
+   ================================================================ */
+body.skin-neon {
+  background: radial-gradient(circle at 50% 34%, #230c47 0%, #100626 56%, #070312 100%);
+  color: #eef2ff;
+}
+body.skin-neon #GameStage:fullscreen {
+  background: radial-gradient(circle at 50% 42%, #1b0838 0%, #070212 100%);
+}
+body.skin-neon #ScaleFrame {
+  border-radius: 10px;
+  border: 1px solid rgba(226, 136, 255, 0.34);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58), 0 0 32px rgba(200, 72, 255, 0.22), 0 0 12px rgba(0, 240, 255, 0.16);
+}
+body.skin-neon[data-neon-level='cave'] #ScaleFrame {
+  border-color: rgba(168, 120, 255, 0.42);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.62), 0 0 34px rgba(135, 65, 255, 0.28), 0 0 12px rgba(0, 224, 255, 0.18);
+}
+body.skin-neon[data-neon-level='sunset'] #ScaleFrame {
+  border-color: rgba(255, 138, 92, 0.40);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.60), 0 0 34px rgba(246, 54, 72, 0.26), 0 0 12px rgba(255, 165, 92, 0.16);
+}
+body.skin-neon .menu-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 375px;
+  padding: 0 28px;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 44%, rgba(12, 4, 28, 0.34) 0%, rgba(12, 4, 28, 0.08) 64%, transparent 100%);
+}
+body.skin-neon .menu-kicker {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #7df9ff;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+  margin-bottom: 6px;
+}
+body.skin-neon .menu-title {
+  margin: 0 0 18px 0;
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.06;
+  background: linear-gradient(180deg, #ffffff 0%, #c6efff 48%, #ff93df 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px rgba(232, 72, 180, 0.50)) drop-shadow(0 2px 10px rgba(6, 2, 20, 0.92));
+}
+body.skin-neon .menu-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+body.skin-neon .menu-btn {
+  margin: 0;
+  min-width: 176px;
+  padding: 11px 24px;
+  font-size: 20px;
+  font-weight: 700;
+  border-radius: 12px;
+  border-width: 2px;
+  backdrop-filter: blur(8px);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+body.skin-neon .menu-btn:hover {
+  transform: translateY(-1px);
+}
+body.skin-neon .menu-btn-p1 {
+  background: rgba(6, 38, 56, 0.74);
+  background-image: none;
+  border-color: #3cfaff;
+  color: #e8ffff;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.34), inset 0 0 12px rgba(60, 250, 255, 0.16);
+}
+body.skin-neon .menu-btn-p1:hover {
+  background: rgba(10, 56, 80, 0.84);
+  background-image: none;
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.56), inset 0 0 14px rgba(60, 250, 255, 0.24);
+}
+body.skin-neon .menu-btn-p2 {
+  background: rgba(54, 10, 42, 0.74);
+  background-image: none;
+  border-color: #ff5db1;
+  color: #ffeaf6;
+  box-shadow: 0 0 18px rgba(255, 27, 138, 0.34), inset 0 0 12px rgba(255, 102, 181, 0.16);
+}
+body.skin-neon .menu-btn-p2:hover {
+  background: rgba(78, 14, 60, 0.84);
+  background-image: none;
+  box-shadow: 0 0 24px rgba(255, 27, 138, 0.56), inset 0 0 14px rgba(255, 102, 181, 0.24);
+}
+body.skin-neon .menu-controls-hint {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(235, 230, 255, 0.90);
+  background: rgba(10, 5, 28, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 5px 14px;
+  margin-bottom: 10px;
+  backdrop-filter: blur(6px);
+}
+body.skin-neon .menu-credits {
+  font-size: 11px;
+  line-height: 1.4;
+  color: rgba(212, 204, 244, 0.72);
+  text-shadow: 0 1px 4px rgba(6, 2, 20, 0.85);
+}
+body.skin-neon .result-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 375px;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+body.skin-neon .result-card {
+  background: rgba(14, 6, 36, 0.82);
+  border: 1px solid rgba(226, 136, 255, 0.42);
+  border-radius: 16px;
+  padding: 22px 34px;
+  min-width: 310px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56), 0 0 28px rgba(220, 72, 190, 0.28);
+  backdrop-filter: blur(12px);
+}
+body.skin-neon .result-title {
+  margin: 0 0 8px 0;
+  font-size: 38px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 0 16px rgba(226, 136, 255, 0.58);
+}
+body.skin-neon .result-prompt {
+  font-size: 13px;
+  color: #cfd6f6;
+  margin: 0 0 16px 0;
+}
+body.skin-neon .result-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+body.skin-neon #PauseDiv {
+  background: rgba(6, 2, 18, 0.58);
+  backdrop-filter: blur(5px);
+}
+body.skin-neon .pause-card {
+  background: rgba(15, 7, 36, 0.88);
+  border: 1px solid rgba(168, 128, 255, 0.45);
+  border-radius: 16px;
+  padding: 22px 28px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.60), 0 0 28px rgba(0, 210, 255, 0.22);
+  backdrop-filter: blur(12px);
+}
+body.skin-neon .pause-title {
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+}
+body.skin-neon .pause-hint {
+  color: #c7bfe8;
+}
+body.skin-neon .pause-btn {
+  border-width: 1.5px;
+  font-size: 14px;
+  padding: 8px 16px;
+}
+body.skin-neon #ResumeBtn,
+body.skin-neon .result-actions .pause-btn:not(.pause-btn-secondary) {
+  background: rgba(6, 44, 64, 0.84);
+  background-image: none;
+  border-color: #3cfaff;
+  color: #e8ffff;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.28);
+}
+body.skin-neon #ResumeBtn:hover,
+body.skin-neon .result-actions .pause-btn:not(.pause-btn-secondary):hover {
+  background: rgba(10, 62, 90, 0.94);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.48);
+}
+body.skin-neon .pause-btn-secondary {
+  background: rgba(34, 18, 66, 0.78);
+  background-image: none;
+  border-color: rgba(196, 165, 255, 0.36);
+  color: #ebe4ff;
+}
+body.skin-neon .pause-btn-secondary:hover {
+  background: rgba(52, 28, 96, 0.88);
+  border-color: #e288ff;
+}
+body.skin-neon #OptionsBtn {
+  top: auto;
+  bottom: 10px;
+  left: 12px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(14, 6, 36, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(235, 224, 255, 0.86);
+  backdrop-filter: blur(6px);
+  transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+body.skin-neon #OptionsBtn:hover {
+  color: #ffffff;
+  border-color: rgba(226, 136, 255, 0.65);
+}
+body.skin-neon #OptionsBtn:hover .options-gear {
+  transform: rotate(30deg);
+}
+body.skin-neon #OptionsBtn .options-label {
+  display: none;
+}
+body.skin-neon #OptionsBtn .options-gear {
+  display: block;
+}
+body.skin-neon #OptionsDiv {
+  top: 12px;
+  width: 410px;
+  max-height: 350px;
+  background: rgba(15, 7, 36, 0.90);
+  border: 1px solid rgba(226, 136, 255, 0.44);
+  border-radius: 14px;
+  color: #efeaff;
+  padding: 14px 18px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68), 0 0 28px rgba(186, 68, 255, 0.24);
+  backdrop-filter: blur(12px);
+}
+body.skin-neon #OptionsDiv h2 {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+body.skin-neon #OptionsDiv hr {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+body.skin-neon .options-close {
+  top: 12px;
+  right: 14px;
+  color: #c8bceb;
+  font-size: 13px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+body.skin-neon .options-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+}
+body.skin-neon .options-body {
+  margin: 10px 2px 2px 2px;
+}
+body.skin-neon .options-section-title {
+  color: #9aefff;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  margin: 12px 0 6px 0;
+}
+body.skin-neon #OptionsDiv input[type='checkbox'] {
+  accent-color: #3cfaff;
+}
+body.skin-neon .toolbar-label,
+body.skin-neon .dev-label {
+  color: #c4bae6;
+}
+body.skin-neon .zoom-btn {
+  background: rgba(22, 11, 48, 0.84);
+  border-color: rgba(168, 128, 255, 0.28);
+  color: #e4ddff;
+}
+body.skin-neon .zoom-btn:hover:not(:disabled) {
+  background: rgba(36, 18, 76, 0.92);
+  border-color: rgba(125, 249, 255, 0.55);
+  color: #ffffff;
+}
+body.skin-neon .zoom-btn.active {
+  background: linear-gradient(135deg, #00aac7, #d81b78);
+  border-color: #7df9ff;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(0, 224, 255, 0.30);
+}
+body.skin-neon .zoom-btn.active:hover:not(:disabled) {
+  background: linear-gradient(135deg, #00bedd, #ea2284);
+  border-color: #a8fcff;
+}
+body.skin-neon #DevControls {
+  border-color: rgba(168, 128, 255, 0.28);
+  background: rgba(16, 8, 38, 0.72);
+}
+body.skin-neon .dev-badge {
+  background: rgba(125, 249, 255, 0.16);
+  border: 1px solid rgba(125, 249, 255, 0.38);
+  color: #8bfaff;
+}
+body.skin-neon .dev-swatch {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+body.skin-neon .zoom-btn:focus-visible,
+body.skin-neon .btn:focus-visible,
+body.skin-neon #OptionsBtn:focus-visible {
+  outline: 2px solid #7df9ff;
+  outline-offset: 2px;
+}
 </style>
 <script type="text/javascript" src="Input.js"></script>
 <script type="text/javascript" src="SlimeAI.js"></script>
+<script type="text/javascript" src="NeonSkin.js"></script>
 <script type="text/javascript">
 
 var physicsLog = 0;
@@ -267,6 +723,8 @@ var MIN_SCALE = 0.5;
 var MAX_SCALE = 3.0;
 var SCALE_STEP = 0.25;
 var ZOOM_STORAGE_KEY = 'slimeVolleyballZoom';
+var SKIN_STORAGE_KEY = 'slimeVolleyballSkin';
+var SHADERS_STORAGE_KEY = 'slimeVolleyballNeonShaders';
 
 // Objects rendered in the slime engine
 // need an x and a y parameter
@@ -416,9 +874,13 @@ var greenSlimeImage;
 var redSlimeImage;
 var legacyGraphics = false;
 var showFps = true;
+var currentSkin = 'neon';
+var neonShadersEnabled = true;
 
 // LOOP & FPS DATA
 var rafId = null;
+var menuRafId = null;
+var menuLastTs = 0;
 var lastTimestamp = 0;
 var accumulator = 0;
 var pointPauseTimeoutId = null;
@@ -445,6 +907,13 @@ var zoomPresetBtns = [];
 var devControlsEl = null;
 var devLevelBtns = [];
 var activeLevelIndex = -1;
+var neonFpsBadgeEl = null;
+var neonPointBannerEl = null;
+var skinClassicBtn = null;
+var skinNeonBtn = null;
+var optSkinClassicBtn = null;
+var optSkinNeonBtn = null;
+var neonShadersCheck = null;
 
 // GAME DATA
 var gameWidth, gameHeight;
@@ -472,6 +941,52 @@ function clearPointPauseTimer() {
   }
 }
 
+function onNeonBallHit(ballX, ballY, onLeft) {
+  if (currentSkin === 'neon' && typeof NeonSkin !== 'undefined') {
+    NeonSkin.triggerHit(ballX, ballY, onLeft);
+  }
+}
+
+function stopMenuBackdropLoop() {
+  if (menuRafId !== null) {
+    cancelAnimationFrame(menuRafId);
+    menuRafId = null;
+  }
+  menuLastTs = 0;
+}
+
+function menuBackdropTick(ts) {
+  menuRafId = null;
+  var inMenuOverlay = (gameState === GAME_STATE_MENU || gameState === GAME_STATE_SHOW_WINNER);
+  if (currentSkin !== 'neon' || !inMenuOverlay || document.hidden || isOffscreen || typeof NeonSkin === 'undefined') {
+    return;
+  }
+  if (menuLastTs === 0) menuLastTs = ts;
+  var dtSec = Math.max(0, Math.min((ts - menuLastTs) * 0.001, 0.1));
+  menuLastTs = ts;
+  NeonSkin.setLevel(currentBackImageName || 'sky');
+  NeonSkin.renderMenuFrame(dtSec);
+  menuRafId = requestAnimationFrame(menuBackdropTick);
+}
+
+function syncMenuBackdropLoop() {
+  var inMenuOverlay = (gameState === GAME_STATE_MENU || gameState === GAME_STATE_SHOW_WINNER);
+  if (currentSkin === 'neon' && inMenuOverlay && !document.hidden && !isOffscreen && rafId === null && typeof NeonSkin !== 'undefined') {
+    NeonSkin.setVisible(true);
+    NeonSkin.setLevel(currentBackImageName || 'sky');
+    NeonSkin.renderMenuFrame(0);
+    if (menuRafId === null) {
+      menuLastTs = 0;
+      menuRafId = requestAnimationFrame(menuBackdropTick);
+    }
+  } else {
+    stopMenuBackdropLoop();
+    if (currentSkin !== 'neon' && typeof NeonSkin !== 'undefined') {
+      NeonSkin.setVisible(false);
+    }
+  }
+}
+
 function stopLoop() {
   if (rafId !== null) {
     cancelAnimationFrame(rafId);
@@ -480,6 +995,7 @@ function stopLoop() {
 }
 
 function startLoop() {
+  stopMenuBackdropLoop();
   if (rafId === null && gameState === GAME_STATE_RUNNING && !isOffscreen && !document.hidden) {
     rafId = requestAnimationFrame(animationLoop);
   }
@@ -501,6 +1017,9 @@ function syncCanvasResolution() {
     ctx.font = "20px Georgia";
     bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     bgDirty = true;
+  }
+  if (typeof NeonSkin !== 'undefined') {
+    NeonSkin.setDpr(dpr);
   }
 }
 
@@ -754,6 +1273,161 @@ function startDevLevel(levelIndex) {
   start(true);
 }
 
+var NEON_DEV_SWATCHES = [
+  'linear-gradient(135deg, #00f0ff, #ff2aa0)',
+  'linear-gradient(135deg, #7c3aed, #ff2b4e)',
+  'linear-gradient(135deg, #ffbe5c, #ea1278)'
+];
+
+function updateDevSwatches() {
+  if (typeof slimeAIs === 'undefined') return;
+  for (var i = 0; i < devLevelBtns.length; i++) {
+    var sw = devLevelBtns[i].querySelector('.dev-swatch');
+    if (!sw) continue;
+    if (currentSkin === 'neon' && NEON_DEV_SWATCHES[i]) {
+      sw.style.background = NEON_DEV_SWATCHES[i];
+    } else if (slimeAIs[i]) {
+      sw.style.background = slimeAIs[i].color;
+    }
+  }
+}
+
+function loadSavedSkinPreferences() {
+  try {
+    var savedSkin = localStorage.getItem(SKIN_STORAGE_KEY);
+    if (savedSkin === 'classic' || savedSkin === 'neon') {
+      currentSkin = savedSkin;
+    }
+    var savedShaders = localStorage.getItem(SHADERS_STORAGE_KEY);
+    if (savedShaders === 'true' || savedShaders === 'false') {
+      neonShadersEnabled = (savedShaders === 'true');
+    }
+  } catch (e) {}
+}
+
+function saveSkinPreference() {
+  try {
+    localStorage.setItem(SKIN_STORAGE_KEY, currentSkin);
+    localStorage.setItem(SHADERS_STORAGE_KEY, String(neonShadersEnabled));
+  } catch (e) {}
+}
+
+function hideNeonOverlays() {
+  if (neonFpsBadgeEl) neonFpsBadgeEl.style.display = 'none';
+  if (neonPointBannerEl) neonPointBannerEl.style.display = 'none';
+}
+
+function syncNeonShaderOptionUI() {
+  if (!neonShadersCheck) return;
+  var supported = (typeof NeonSkin !== 'undefined' && NeonSkin.isWebGLSupported());
+  neonShadersCheck.disabled = !supported;
+  neonShadersCheck.checked = supported ? neonShadersEnabled : false;
+}
+
+function updateSkinUI() {
+  var isNeon = (currentSkin === 'neon');
+  document.body.classList.toggle('skin-neon', isNeon);
+  document.body.setAttribute('data-neon-level', currentBackImageName || 'sky');
+
+  if (skinClassicBtn) skinClassicBtn.classList.toggle('active', !isNeon);
+  if (skinNeonBtn) skinNeonBtn.classList.toggle('active', isNeon);
+  if (optSkinClassicBtn) optSkinClassicBtn.classList.toggle('active', !isNeon);
+  if (optSkinNeonBtn) optSkinNeonBtn.classList.toggle('active', isNeon);
+
+  if (menuDiv) {
+    if (isNeon) {
+      menuDiv.style.background = 'transparent';
+    } else {
+      menuDiv.style.background = "#ca6 url('sky2.jpg') no-repeat";
+      menuDiv.style.backgroundSize = '750px 301px';
+    }
+  }
+  updateDevSwatches();
+  syncNeonShaderOptionUI();
+}
+
+function setNeonShaders(enabled, skipSave) {
+  neonShadersEnabled = !!enabled;
+  if (typeof NeonSkin !== 'undefined') {
+    neonShadersEnabled = NeonSkin.setShadersEnabled(neonShadersEnabled);
+  }
+  if (!skipSave) saveSkinPreference();
+  syncNeonShaderOptionUI();
+
+  if (currentSkin === 'neon') {
+    if (gameState === GAME_STATE_MENU || gameState === GAME_STATE_SHOW_WINNER) {
+      syncMenuBackdropLoop();
+    } else if (gameState === GAME_STATE_POINT_PAUSE || gameState === GAME_STATE_PAUSED_BETWEEN_POINTS) {
+      renderEndOfPoint();
+    } else {
+      renderGame(accumulator / FIXED_STEP_MS);
+    }
+  }
+}
+
+function setSkin(skinName, skipSave) {
+  currentSkin = (skinName === 'classic') ? 'classic' : 'neon';
+  var isNeon = (currentSkin === 'neon');
+  if (!skipSave) saveSkinPreference();
+
+  updateSkinUI();
+
+  if (typeof NeonSkin !== 'undefined') {
+    NeonSkin.setDpr(dpr);
+    NeonSkin.setLevel(currentBackImageName || 'sky');
+    NeonSkin.setShadersEnabled(neonShadersEnabled);
+    NeonSkin.setVisible(isNeon);
+  }
+
+  var inMenuOverlay = (gameState === GAME_STATE_MENU || gameState === GAME_STATE_SHOW_WINNER);
+  if (inMenuOverlay) {
+    if (canvas) canvas.style.display = 'none';
+    hideNeonOverlays();
+    syncMenuBackdropLoop();
+  } else {
+    stopMenuBackdropLoop();
+    if (canvas) canvas.style.display = isNeon ? 'none' : 'block';
+    if (!isNeon) {
+      hideNeonOverlays();
+      bgDirty = true;
+    }
+    if (gameState === GAME_STATE_POINT_PAUSE || gameState === GAME_STATE_PAUSED_BETWEEN_POINTS) {
+      renderEndOfPoint();
+    } else {
+      renderGame(accumulator / FIXED_STEP_MS);
+    }
+  }
+}
+
+function setupSkinControls() {
+  neonFpsBadgeEl = document.getElementById('NeonFpsBadge');
+  neonPointBannerEl = document.getElementById('NeonPointBanner');
+  skinClassicBtn = document.getElementById('SkinClassicBtn');
+  skinNeonBtn = document.getElementById('SkinNeonBtn');
+  optSkinClassicBtn = document.getElementById('OptSkinClassicBtn');
+  optSkinNeonBtn = document.getElementById('OptSkinNeonBtn');
+  neonShadersCheck = document.getElementById('NeonShaders');
+
+  function bindSkinBtn(btn, targetSkin) {
+    if (!btn) return;
+    btn.addEventListener('click', function(e) {
+      if (e && e.detail > 0) this.blur();
+      setSkin(targetSkin);
+    });
+  }
+
+  bindSkinBtn(skinClassicBtn, 'classic');
+  bindSkinBtn(skinNeonBtn, 'neon');
+  bindSkinBtn(optSkinClassicBtn, 'classic');
+  bindSkinBtn(optSkinNeonBtn, 'neon');
+
+  if (neonShadersCheck) {
+    neonShadersCheck.addEventListener('change', function() {
+      setNeonShaders(this.checked);
+    });
+  }
+}
+
 function setupDevControls() {
   devControlsEl = document.getElementById('DevControls');
   var container = document.getElementById('DevLevelButtons');
@@ -911,6 +1585,7 @@ function collisionBallSlime(s) {
         log(" ballVX    " + ball.velocityX);
         log(" ballVY    " + ball.velocityY);
       }
+      onNeonBallHit(ball.x, ball.y, s.onLeft);
     }
   }
 }
@@ -1010,6 +1685,9 @@ function stepPhysics() {
     }
   }
   updateFrame();
+  if (currentSkin === 'neon' && typeof NeonSkin !== 'undefined' && gameState === GAME_STATE_RUNNING) {
+    NeonSkin.pushBallTrail(ball.x, ball.y);
+  }
 }
 
 function renderPoints(targetCtx, score, initialX, xDiff) {
@@ -1063,6 +1741,41 @@ function renderBackground() {
 // GAME CODE
 function renderGame(alpha) {
   if (alpha === undefined) alpha = 1;
+  if (currentSkin === 'neon' && typeof NeonSkin !== 'undefined') {
+    var lx = (slimeLeft.prevX + (slimeLeft.x - slimeLeft.prevX) * alpha) * pixelsPerUnitX;
+    var ly = (slimeLeft.prevY + (slimeLeft.y - slimeLeft.prevY) * alpha) * pixelsPerUnitY;
+    var rx = (slimeRight.prevX + (slimeRight.x - slimeRight.prevX) * alpha) * pixelsPerUnitX;
+    var ry = (slimeRight.prevY + (slimeRight.y - slimeRight.prevY) * alpha) * pixelsPerUnitY;
+    var bx = (ball.prevX + (ball.x - ball.prevX) * alpha) * pixelsPerUnitX;
+    var by = (ball.prevY + (ball.y - ball.prevY) * alpha) * pixelsPerUnitY;
+    var brot = ball.prevRotation + (ball.rotation - ball.prevRotation) * alpha;
+
+    NeonSkin.setLevel(currentBackImageName || 'sky');
+    NeonSkin.setScore(slimeLeftScore, slimeRightScore);
+    NeonSkin.renderGameFrame({
+      lx: lx,
+      ly: ly,
+      rx: rx,
+      ry: ry,
+      bx: bx,
+      by: by,
+      brot: brot
+    });
+
+    if (neonFpsBadgeEl) {
+      if (showFps && currentFps > 0) {
+        neonFpsBadgeEl.textContent = currentFps + ' FPS · ' + (NeonSkin.isShadersEnabled() ? 'WebGL' : '2D');
+        neonFpsBadgeEl.style.display = 'block';
+      } else {
+        neonFpsBadgeEl.style.display = 'none';
+      }
+    }
+    return;
+  }
+
+  if (neonFpsBadgeEl) {
+    neonFpsBadgeEl.style.display = 'none';
+  }
   renderBackground();
   var ballDraw = ball.render(alpha);
   slimeLeft.render(alpha, ballDraw.x, ballDraw.y);
@@ -1089,6 +1802,16 @@ function renderGame(alpha) {
 
 function renderEndOfPoint() {
   renderGame(1);
+  if (currentSkin === 'neon') {
+    if (neonPointBannerEl) {
+      neonPointBannerEl.textContent = endOfPointText;
+      neonPointBannerEl.style.display = 'block';
+    }
+    return;
+  }
+  if (neonPointBannerEl) {
+    neonPointBannerEl.style.display = 'none';
+  }
   ctx.save();
   ctx.font = "20px Georgia";
   ctx.fillStyle = '#000';
@@ -1126,6 +1849,9 @@ function animationLoop(timestamp) {
 
   var simDt = slowMotion ? rawDt * 0.5 : rawDt;
   accumulator += simDt;
+  if (currentSkin === 'neon' && typeof NeonSkin !== 'undefined') {
+    NeonSkin.tickTime(simDt * 0.001);
+  }
 
   var steps = 0;
   while (accumulator >= FIXED_STEP_MS && steps < MAX_STEPS_PER_FRAME && gameState === GAME_STATE_RUNNING) {
@@ -1209,11 +1935,14 @@ function returnToMenu() {
     clearKeysDown();
   }
   hidePauseOverlay();
+  hideNeonOverlays();
   var optDiv = document.getElementById('OptionsDiv');
   if (optDiv) {
     optDiv.style.display = 'none';
   }
   nextSlimeIndex = 0;
+  currentBackImageName = 'sky';
+  document.body.setAttribute('data-neon-level', 'sky');
   gameState = GAME_STATE_MENU;
   canvas.style.display = 'none';
   menuDiv.style.display = 'block';
@@ -1249,41 +1978,53 @@ function endMatch() {
   stopLoop();
   clearPointPauseTimer();
   hidePauseOverlay();
+  hideNeonOverlays();
+  var titleText;
+  var promptText;
+  var primaryLabel = 'Continue';
   if (onePlayer) {
     if (leftWon) {
       nextSlimeIndex++;
       if (nextSlimeIndex >= slimeAIs.length) {
-        menuDiv.innerHTML = '<div style="text-align:center;">' +
-          '<h1 style="margin:50px 0 20px 0;">You beat everyone!</h1>' +
-          "Press 'space' to do it all over again!" +
-          '</div>';
+        titleText = 'You beat everyone!';
+        promptText = "Press 'space' to do it all over again!";
+        primaryLabel = 'Play Again';
       } else {
-        menuDiv.innerHTML = '<div style="text-align:center;">' +
-          '<h1 style="margin:50px 0 20px 0;">You won!</h1>' +
-          "Press 'space' to continue..." +
-          '</div>';
+        titleText = 'You won!';
+        promptText = "Press 'space' to continue...";
+        primaryLabel = 'Next Level';
       }
     } else {
       nextSlimeIndex = 0;
-      menuDiv.innerHTML = '<div style="text-align:center;">' +
-        '<h1 style="margin:50px 0 20px 0;">You lost :(</h1>' +
-        "Press 'space' to retry..." +
-        '</div>';
+      titleText = 'You lost :(';
+      promptText = "Press 'space' to retry...";
+      primaryLabel = 'Retry';
     }
   } else {
-    menuDiv.innerHTML = '<div style="text-align:center;">' +
-      '<h1 style="margin:50px 0 20px 0;">Player ' + (leftWon ? '1' : '2') + ' Wins!</h1>' +
-      "Press 'space' for rematch..." +
-      '</div>';
+    titleText = 'Player ' + (leftWon ? '1' : '2') + ' Wins!';
+    promptText = "Press 'space' for rematch...";
+    primaryLabel = 'Rematch';
   }
+  menuDiv.innerHTML = '<div class="result-screen">' +
+    '<div class="result-card">' +
+    '<h1 class="result-title">' + titleText + '</h1>' +
+    '<p class="result-prompt">' + promptText + '</p>' +
+    '<div class="result-actions">' +
+    '<button type="button" class="btn pause-btn" onclick="if(event&&event.detail>0)this.blur();spaceKeyDown();">' + primaryLabel + '</button>' +
+    '<button type="button" class="btn pause-btn pause-btn-secondary" onclick="if(event&&event.detail>0)this.blur();returnToMenu();">Menu</button>' +
+    '</div>' +
+    '</div>' +
+    '</div>';
   menuDiv.style.display = 'block';
   canvas.style.display = 'none';
   activeLevelIndex = -1;
   updateDevLevelUI();
+  syncMenuBackdropLoop();
 }
 
 function startNextPoint() {
   clearPointPauseTimer();
+  if (neonPointBannerEl) neonPointBannerEl.style.display = 'none';
   initRound(leftWon);
   bgDirty = true;
   accumulator = 0;
@@ -1355,6 +2096,10 @@ function initRound(server) {
   slimeRight.prevY = slimeRight.y;
   slimeRight.velocityX = 0;
   slimeRight.velocityY = 0;
+
+  if (typeof NeonSkin !== 'undefined') {
+    NeonSkin.resetRoundEffects();
+  }
 }
 
 function updateWindowSize(width, height) {
@@ -1390,6 +2135,10 @@ function bodyload() {
   updateWindowSize(750, 375);
   syncCanvasResolution();
   contentDiv.appendChild(canvas);
+
+  if (typeof NeonSkin !== 'undefined') {
+    NeonSkin.init(contentDiv);
+  }
 
   // Create Menu Objects
   menuDiv = document.createElement('div');
@@ -1457,8 +2206,12 @@ function bodyload() {
 
   setupZoomControls();
   setupDevControls();
+  setupSkinControls();
   loadSavedZoom();
+  loadSavedSkinPreferences();
   applyScale();
+  setNeonShaders(neonShadersEnabled, true);
+  setSkin(currentSkin, true);
 
   window.addEventListener('resize', applyScale);
 
@@ -1468,11 +2221,14 @@ function bodyload() {
       fpsFrames = 0;
       fpsLastSample = 0;
       stopLoop();
+      stopMenuBackdropLoop();
     } else if (gameState === GAME_STATE_RUNNING && !isOffscreen) {
       lastTimestamp = 0;
       fpsFrames = 0;
       fpsLastSample = 0;
       startLoop();
+    } else {
+      syncMenuBackdropLoop();
     }
   });
 
@@ -1484,11 +2240,14 @@ function bodyload() {
         fpsFrames = 0;
         fpsLastSample = 0;
         stopLoop();
+        stopMenuBackdropLoop();
       } else if (gameState === GAME_STATE_RUNNING && !document.hidden) {
         lastTimestamp = 0;
         fpsFrames = 0;
         fpsLastSample = 0;
         startLoop();
+      } else {
+        syncMenuBackdropLoop();
       }
     });
 
@@ -1501,11 +2260,14 @@ function bodyload() {
             fpsFrames = 0;
             fpsLastSample = 0;
             stopLoop();
+            stopMenuBackdropLoop();
           } else if (gameState === GAME_STATE_RUNNING && !document.hidden) {
             lastTimestamp = 0;
             fpsFrames = 0;
             fpsLastSample = 0;
             startLoop();
+          } else {
+            syncMenuBackdropLoop();
           }
         }
       }, { rootMargin: '200px' });
@@ -1519,8 +2281,10 @@ function bodyload() {
 // Menu Functions
 function start(startAsOnePlayer) {
   stopLoop();
+  stopMenuBackdropLoop();
   clearPointPauseTimer();
   hidePauseOverlay();
+  hideNeonOverlays();
 
   onePlayer = startAsOnePlayer;
 
@@ -1571,7 +2335,14 @@ function start(startAsOnePlayer) {
   gameState = GAME_STATE_RUNNING;
   activeLevelIndex = onePlayer ? nextSlimeIndex : -1;
   updateDevLevelUI();
-  canvas.style.display = 'block';
+  updateSkinUI();
+
+  if (typeof NeonSkin !== 'undefined') {
+    NeonSkin.setLevel(currentBackImageName || 'sky');
+    NeonSkin.setScore(slimeLeftScore, slimeRightScore);
+    NeonSkin.setVisible(currentSkin === 'neon');
+  }
+  canvas.style.display = (currentSkin === 'neon') ? 'none' : 'block';
   menuDiv.style.display = 'none';
   renderGame(0);
   startLoop();
@@ -1579,22 +2350,38 @@ function start(startAsOnePlayer) {
 
 function toInitialMenu() {
   hidePauseOverlay();
+  hideNeonOverlays();
+  currentBackImageName = 'sky';
   gameState = GAME_STATE_MENU;
   activeLevelIndex = -1;
   updateDevLevelUI();
-  menuDiv.innerHTML = '<div style="text-align:center;">' +
-    '<h1 style="margin-top:30px;">Slime Volleyball</h1>' +
-    '<span onclick="start(true)" class="btn" style="display:inline-block;margin:20px 30px 20px 30px;font-size:40px;">One Player</span>' +
-    '<span onclick="start(false)" class="btn" style="display:inline-block;margin:20px 30px 20px 30px;font-size:40px;">Two Player</span>' +
-    '<p>Originally written by Quin Pendragon and Daniel Wedge (http://oneslime.net)<br/>' +
+  updateSkinUI();
+  menuDiv.innerHTML = '<div class="menu-screen">' +
+    '<div class="menu-kicker">SYNTHWAVE ARCADE EDITION</div>' +
+    '<h1 class="menu-title">Slime Volleyball</h1>' +
+    '<div class="menu-actions">' +
+    '<button type="button" onclick="if(event&&event.detail>0)this.blur();start(true);" class="btn menu-btn menu-btn-p1">One Player</button>' +
+    '<button type="button" onclick="if(event&&event.detail>0)this.blur();start(false);" class="btn menu-btn menu-btn-p2">Two Player</button>' +
+    '</div>' +
+    '<div class="menu-controls-hint">1P: A / D / W or Arrows &nbsp;&middot;&nbsp; 2P: WASD vs Arrows &nbsp;&middot;&nbsp; Esc: Pause</div>' +
+    '<p class="menu-credits">Originally written by Quin Pendragon and Daniel Wedge (http://oneslime.net)<br/>' +
     'Rewritten by Jonathan Marler</p>' +
     '</div>';
+  syncMenuBackdropLoop();
 }
 
 function loadOptions() {
   legacyGraphics = document.getElementById('LegacyGraphics').checked;
   showFps = document.getElementById('ShowFps').checked;
   slowMotion = document.getElementById('SlowMotion').checked;
+  if (neonShadersCheck && !neonShadersCheck.disabled) {
+    neonShadersEnabled = neonShadersCheck.checked;
+    if (typeof NeonSkin !== 'undefined') {
+      neonShadersEnabled = NeonSkin.setShadersEnabled(neonShadersEnabled);
+    }
+    saveSkinPreference();
+    syncNeonShaderOptionUI();
+  }
   if (document.getElementById('PhysicsLog').checked) {
     physicsLog = 120;
   } else {
@@ -1611,6 +2398,7 @@ function showOptions() {
   } else if (gameState == GAME_STATE_POINT_PAUSE) {
     gameState = GAME_STATE_MENU_PAUSE_BETWEEN_POINTS;
   }
+  syncNeonShaderOptionUI();
   var div = document.getElementById('OptionsDiv');
   div.style.display = 'block';
 }
@@ -1642,37 +2430,52 @@ function hideOptions() {
   <div id="ScaleFrame">
     <div id="ContentDiv">
       <div id="GameContentDiv" style="position:relative;width:750px;height:375px;"></div>
+      <div id="NeonPointBanner" aria-live="polite"></div>
+      <div id="NeonFpsBadge"></div>
       <div id="PauseDiv" aria-label="Game paused">
         <div class="pause-card">
           <h2 class="pause-title">Paused</h2>
           <p class="pause-hint">Press Esc to resume</p>
           <div class="pause-actions">
             <button id="ResumeBtn" class="btn pause-btn" type="button" onclick="resumeGame()">Resume</button>
+            <button id="PauseOptionsBtn" class="btn pause-btn pause-btn-secondary" type="button" onclick="if(event&&event.detail>0)this.blur();showOptions();">Options</button>
             <button id="PauseMenuBtn" class="btn pause-btn pause-btn-secondary" type="button" onclick="returnToMenu()">Menu</button>
           </div>
         </div>
       </div>
-      <div id="OptionsDiv" style="position:absolute;top:5px;left:0;right:0;width:400px;height:360px;margin:0 auto;background:#eee;display:none;border:3px solid #ca6;z-index:10;">
-        <h2>Options</h2><hr/><br/>
-        <span class="SmallButton" onclick="hideOptions()" style="position:absolute;top:5px;right:5px;font-weight:bold;">close</span>
-        <div style="text-align:left;margin:10px;">
-          <label style="cursor:pointer;"><input id="LegacyGraphics" type="checkbox">Legacy Graphics</label>
-          <br/><br/>
-          <label style="cursor:pointer;"><input id="ShowFps" type="checkbox" checked>Show FPS</label>
-          <br/><br/>
-          <h3>Debug Options</h3><br/>
-            <label style="cursor:pointer;"><input id="PhysicsLog" type="checkbox">Enable Physics Log</label>
-          <br/><br/>
-          <h3>Cheats</h3><br/>
-            <label style="cursor:pointer;"><input id="SlowMotion" type="checkbox">Slow Motion</label>
+      <div id="OptionsDiv">
+        <h2>Options</h2><hr/>
+        <span class="SmallButton options-close" onclick="hideOptions()">close</span>
+        <div class="options-body">
+          <div class="options-skin-row">
+            <span class="options-row-label">Visual Skin</span>
+            <div class="zoom-group">
+              <button id="OptSkinClassicBtn" class="zoom-btn" type="button" data-skin="classic">Classic</button>
+              <button id="OptSkinNeonBtn" class="zoom-btn" type="button" data-skin="neon">Neon</button>
+            </div>
+          </div>
+          <label class="options-check"><input id="NeonShaders" type="checkbox" checked>WebGL Shaders (Neon)</label>
+          <label class="options-check"><input id="LegacyGraphics" type="checkbox">Legacy Graphics (Classic)</label>
+          <label class="options-check"><input id="ShowFps" type="checkbox" checked>Show FPS</label>
+          <h3 class="options-section-title">Debug &amp; Cheats</h3>
+          <label class="options-check"><input id="PhysicsLog" type="checkbox">Enable Physics Log</label>
+          <label class="options-check"><input id="SlowMotion" type="checkbox">Slow Motion</label>
         </div>
       </div>
-      <span class="SmallButton" style="position:absolute;top:350px;left:10px;z-index:9;" onclick="showOptions()">
-        Options
-      </span>
+      <button id="OptionsBtn" class="SmallButton" type="button" title="Options" aria-label="Options" onclick="if(event&&event.detail>0)this.blur();showOptions();">
+        <span class="options-label">Options</span>
+        <svg class="options-gear" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.51.4 1.05.71 1.63.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/>
+        </svg>
+      </button>
     </div>
   </div>
-  <div id="ZoomControls" aria-label="Zoom controls">
+  <div id="ZoomControls" aria-label="Zoom and skin controls">
+    <div class="zoom-group skin-group" aria-label="Visual skin">
+      <span class="toolbar-label">Skin:</span>
+      <button id="SkinClassicBtn" class="zoom-btn" type="button" data-skin="classic">Classic</button>
+      <button id="SkinNeonBtn" class="zoom-btn" type="button" data-skin="neon">Neon</button>
+    </div>
     <div class="zoom-group">
       <button id="ZoomOutBtn" class="zoom-btn" type="button" title="Zoom out (-)">−</button>
       <button id="ZoomValueBtn" class="zoom-btn zoom-value" type="button" title="Reset to 100% (0)">100%</button>

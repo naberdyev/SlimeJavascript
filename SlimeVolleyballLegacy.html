@@ -112,6 +112,62 @@ body {
   border-color: #3cb0fd;
   color: #fff;
 }
+#DevControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px dashed #cbd2d9;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dev-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #334155;
+  color: #f8fafc;
+}
+.dev-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+.dev-level-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.dev-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+#GameStage:fullscreen #DevControls {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+}
+#GameStage:fullscreen .dev-badge {
+  background: #475569;
+  color: #f8fafc;
+}
+#GameStage:fullscreen .dev-label {
+  color: #cbd5e1;
+}
+#GameStage:fullscreen .dev-swatch {
+  border-color: rgba(255, 255, 255, 0.5);
+}
 h1 { font-size: 70px; }
 h2 { margin: 8px 0; }
 .SmallButton {
@@ -333,6 +389,9 @@ var zoomValueBtn = null;
 var zoomFitBtn = null;
 var fullscreenBtn = null;
 var zoomPresetBtns = [];
+var devControlsEl = null;
+var devLevelBtns = [];
+var activeLevelIndex = -1;
 
 // GAME DATA
 var gameWidth, gameHeight;
@@ -426,7 +485,9 @@ function saveZoomPreference() {
 }
 
 function computeFitScale() {
-  var toolbarH = (zoomControlsEl ? zoomControlsEl.offsetHeight : 34) + 10;
+  var zoomH = zoomControlsEl ? zoomControlsEl.offsetHeight + 10 : 44;
+  var devH = devControlsEl ? devControlsEl.offsetHeight + 10 : 0;
+  var toolbarH = zoomH + devH;
   var padX = 32;
   var padY = 32;
   var availW = Math.max(200, window.innerWidth - padX);
@@ -612,6 +673,59 @@ function setupZoomControls() {
       setManualZoom(1);
     }
   });
+}
+
+function updateDevLevelUI() {
+  var isPlayingAI = onePlayer && (
+    gameState === GAME_STATE_RUNNING ||
+    gameState === GAME_STATE_POINT_PAUSE ||
+    gameState === GAME_STATE_MENU_PAUSE ||
+    gameState === GAME_STATE_MENU_PAUSE_BETWEEN_POINTS
+  );
+  for (var i = 0; i < devLevelBtns.length; i++) {
+    devLevelBtns[i].classList.toggle('active', isPlayingAI && i === activeLevelIndex);
+  }
+}
+
+function startDevLevel(levelIndex) {
+  if (typeof slimeAIs === 'undefined' || levelIndex < 0 || levelIndex >= slimeAIs.length) {
+    return;
+  }
+  var optDiv = document.getElementById('OptionsDiv');
+  if (optDiv) {
+    optDiv.style.display = 'none';
+  }
+  nextSlimeIndex = levelIndex;
+  start(true);
+}
+
+function setupDevControls() {
+  devControlsEl = document.getElementById('DevControls');
+  var container = document.getElementById('DevLevelButtons');
+  if (!container || typeof slimeAIs === 'undefined') return;
+  container.innerHTML = '';
+  devLevelBtns = [];
+  for (var i = 0; i < slimeAIs.length; i++) {
+    (function(idx, props) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'zoom-btn dev-level-btn';
+      btn.setAttribute('data-level', String(idx));
+
+      var swatch = document.createElement('span');
+      swatch.className = 'dev-swatch';
+      swatch.style.background = props.color;
+      btn.appendChild(swatch);
+
+      btn.appendChild(document.createTextNode((idx + 1) + '. ' + props.name));
+      btn.addEventListener('click', function(e) {
+        if (e && e.detail > 0) this.blur();
+        startDevLevel(idx);
+      });
+      container.appendChild(btn);
+      devLevelBtns.push(btn);
+    })(i, slimeAIs[i]);
+  }
 }
 
 function savePreviousState() {
@@ -1021,6 +1135,8 @@ function endMatch() {
   }
   menuDiv.style.display = 'block';
   canvas.style.display = 'none';
+  activeLevelIndex = -1;
+  updateDevLevelUI();
 }
 
 function startNextPoint() {
@@ -1197,6 +1313,7 @@ function bodyload() {
   redSlimeImage.src = 'slime175red.png';
 
   setupZoomControls();
+  setupDevControls();
   loadSavedZoom();
   applyScale();
 
@@ -1308,6 +1425,8 @@ function start(startAsOnePlayer) {
   bgDirty = true;
 
   gameState = GAME_STATE_RUNNING;
+  activeLevelIndex = onePlayer ? nextSlimeIndex : -1;
+  updateDevLevelUI();
   canvas.style.display = 'block';
   menuDiv.style.display = 'none';
   renderGame(0);
@@ -1315,6 +1434,8 @@ function start(startAsOnePlayer) {
 }
 
 function toInitialMenu() {
+  activeLevelIndex = -1;
+  updateDevLevelUI();
   menuDiv.innerHTML = '<div style="text-align:center;">' +
     '<h1 style="margin-top:30px;">Slime Volleyball</h1>' +
     '<span onclick="start(true)" class="btn" style="display:inline-block;margin:20px 30px 20px 30px;font-size:40px;">One Player</span>' +
@@ -1407,6 +1528,11 @@ function hideOptions() {
     <div class="zoom-group">
       <button id="FullscreenBtn" class="zoom-btn" type="button">Fullscreen</button>
     </div>
+  </div>
+  <div id="DevControls" aria-label="Developer level selector">
+    <span class="dev-badge">DEV</span>
+    <span class="dev-label">Level:</span>
+    <div id="DevLevelButtons" class="zoom-group"></div>
   </div>
 </div>
 </body>

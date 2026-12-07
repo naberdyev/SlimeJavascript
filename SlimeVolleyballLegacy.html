@@ -6,6 +6,112 @@
 <style type="text/css">
 /* MENU CSS */
 * { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+html, body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  background: #f2f4f7;
+}
+#GameStage {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+#GameStage:fullscreen {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  background: #14181f;
+}
+#ScaleFrame {
+  position: relative;
+  width: 750px;
+  height: 375px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  border-radius: 4px;
+  content-visibility: auto;
+  contain-intrinsic-size: 750px 375px;
+}
+#ContentDiv {
+  position: relative;
+  width: 750px;
+  height: 375px;
+  transform-origin: top left;
+  text-align: center;
+}
+#ZoomControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.zoom-btn {
+  appearance: none;
+  background: #fff;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  color: #222;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  min-width: 32px;
+  padding: 7px 10px;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.zoom-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #9aa5b1;
+}
+.zoom-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.zoom-btn.active {
+  background: #3498db;
+  border-color: #2980b9;
+  color: #fff;
+}
+.zoom-btn.active:hover:not(:disabled) {
+  background: #2980b9;
+  border-color: #1f628d;
+}
+.zoom-value {
+  min-width: 54px;
+  text-align: center;
+}
+#GameStage:fullscreen .zoom-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+#GameStage:fullscreen .zoom-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+#GameStage:fullscreen .zoom-btn.active {
+  background: #3498db;
+  border-color: #3cb0fd;
+  color: #fff;
+}
 h1 { font-size: 70px; }
 h2 { margin: 8px 0; }
 .SmallButton {
@@ -48,6 +154,13 @@ var WIN_AMOUNT = 7;
 var FIXED_STEP_MS = 20;
 var MAX_FRAME_DT_MS = 100;
 var MAX_STEPS_PER_FRAME = 5;
+
+var BASE_WIDTH = 750;
+var BASE_HEIGHT = 375;
+var MIN_SCALE = 0.5;
+var MAX_SCALE = 3.0;
+var SCALE_STEP = 0.25;
+var ZOOM_STORAGE_KEY = 'slimeVolleyballZoom';
 
 // Objects rendered in the slime engine
 // need an x and a y parameter
@@ -205,6 +318,22 @@ var fpsFrames = 0;
 var fpsLastSample = 0;
 var currentFps = 0;
 
+// ZOOM & VIEWPORT DATA
+var zoomMode = 'manual';
+var manualScale = 1;
+var currentScale = 1;
+var savedZoomBeforeFs = null;
+var gameStageEl = null;
+var scaleFrameEl = null;
+var contentDivEl = null;
+var zoomControlsEl = null;
+var zoomOutBtn = null;
+var zoomInBtn = null;
+var zoomValueBtn = null;
+var zoomFitBtn = null;
+var fullscreenBtn = null;
+var zoomPresetBtns = [];
+
 // GAME DATA
 var gameWidth, gameHeight;
 var ball;
@@ -245,7 +374,7 @@ function startLoop() {
 }
 
 function syncCanvasResolution() {
-  var nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+  var nextDpr = Math.min((window.devicePixelRatio || 1) * currentScale, 4);
   var targetW = Math.round(viewWidth * nextDpr);
   var targetH = Math.round(viewHeight * nextDpr);
   if (dpr !== nextDpr || canvas.width !== targetW || canvas.height !== targetH) {
@@ -261,6 +390,228 @@ function syncCanvasResolution() {
     bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     bgDirty = true;
   }
+}
+
+function getFullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function clampManualScale(value) {
+  return Math.max(MIN_SCALE, Math.min(MAX_SCALE, Math.round(value * 100) / 100));
+}
+
+function loadSavedZoom() {
+  try {
+    var raw = localStorage.getItem(ZOOM_STORAGE_KEY);
+    if (!raw) return;
+    var parsed = JSON.parse(raw);
+    if (parsed && parsed.mode === 'fit') {
+      zoomMode = 'fit';
+      manualScale = 1;
+    } else if (parsed && parsed.mode === 'manual' && typeof parsed.scale === 'number' && isFinite(parsed.scale)) {
+      zoomMode = 'manual';
+      manualScale = clampManualScale(parsed.scale);
+    }
+  } catch (e) {}
+}
+
+function saveZoomPreference() {
+  if (getFullscreenElement()) return;
+  try {
+    localStorage.setItem(ZOOM_STORAGE_KEY, JSON.stringify({
+      mode: zoomMode,
+      scale: manualScale
+    }));
+  } catch (e) {}
+}
+
+function computeFitScale() {
+  var toolbarH = (zoomControlsEl ? zoomControlsEl.offsetHeight : 34) + 10;
+  var padX = 32;
+  var padY = 32;
+  var availW = Math.max(200, window.innerWidth - padX);
+  var availH = Math.max(120, window.innerHeight - padY - toolbarH);
+  return Math.max(MIN_SCALE, Math.min(MAX_SCALE, Math.min(availW / BASE_WIDTH, availH / BASE_HEIGHT)));
+}
+
+function applyScale() {
+  if (!scaleFrameEl || !contentDivEl) return;
+  var isFs = !!getFullscreenElement();
+  var nextScale;
+  if (isFs || zoomMode === 'fit') {
+    nextScale = computeFitScale();
+  } else if (Math.abs(manualScale - 1) < 0.001 && window.innerWidth < BASE_WIDTH + 32) {
+    nextScale = Math.max(0.4, (window.innerWidth - 32) / BASE_WIDTH);
+  } else {
+    nextScale = manualScale;
+  }
+
+  var scaledW = Math.round(BASE_WIDTH * nextScale);
+  var scaledH = Math.round(BASE_HEIGHT * nextScale);
+
+  scaleFrameEl.style.width = scaledW + 'px';
+  scaleFrameEl.style.height = scaledH + 'px';
+  scaleFrameEl.style.containIntrinsicSize = scaledW + 'px ' + scaledH + 'px';
+  contentDivEl.style.transform = 'scale(' + nextScale + ')';
+  currentScale = nextScale;
+
+  if (zoomValueBtn) {
+    zoomValueBtn.textContent = Math.round(currentScale * 100) + '%';
+  }
+  for (var i = 0; i < zoomPresetBtns.length; i++) {
+    var btnScale = parseFloat(zoomPresetBtns[i].getAttribute('data-scale'));
+    var isActive = !isFs && zoomMode === 'manual' && Math.abs(manualScale - btnScale) < 0.001;
+    zoomPresetBtns[i].classList.toggle('active', isActive);
+  }
+  if (zoomFitBtn) {
+    zoomFitBtn.classList.toggle('active', !isFs && zoomMode === 'fit');
+  }
+  if (zoomOutBtn) {
+    zoomOutBtn.disabled = !isFs && zoomMode === 'manual' && manualScale <= MIN_SCALE + 0.001;
+  }
+  if (zoomInBtn) {
+    zoomInBtn.disabled = !isFs && zoomMode === 'manual' && manualScale >= MAX_SCALE - 0.001;
+  }
+  if (fullscreenBtn) {
+    fullscreenBtn.textContent = isFs ? 'Exit' : 'Fullscreen';
+    fullscreenBtn.classList.toggle('active', isFs);
+  }
+
+  syncCanvasResolution();
+  if (gameState === GAME_STATE_RUNNING) {
+    renderGame(accumulator / FIXED_STEP_MS);
+  } else if (gameState === GAME_STATE_POINT_PAUSE) {
+    renderEndOfPoint();
+  }
+}
+
+function exitFullscreenIfActive() {
+  if (!getFullscreenElement()) return;
+  if (document.exitFullscreen) {
+    document.exitFullscreen();
+  } else if (document.webkitExitFullscreen) {
+    document.webkitExitFullscreen();
+  }
+}
+
+function setManualZoom(scale) {
+  exitFullscreenIfActive();
+  zoomMode = 'manual';
+  manualScale = clampManualScale(scale);
+  saveZoomPreference();
+  applyScale();
+}
+
+function stepZoom(delta) {
+  exitFullscreenIfActive();
+  if (zoomMode === 'fit') {
+    var base = delta > 0
+      ? Math.floor(currentScale / SCALE_STEP + 0.001) * SCALE_STEP
+      : Math.ceil(currentScale / SCALE_STEP - 0.001) * SCALE_STEP;
+    manualScale = clampManualScale(base + delta);
+    zoomMode = 'manual';
+  } else {
+    manualScale = clampManualScale(manualScale + delta);
+  }
+  saveZoomPreference();
+  applyScale();
+}
+
+function setFitZoom() {
+  exitFullscreenIfActive();
+  zoomMode = 'fit';
+  saveZoomPreference();
+  applyScale();
+}
+
+function toggleFullscreen() {
+  if (getFullscreenElement()) {
+    exitFullscreenIfActive();
+  } else if (gameStageEl) {
+    savedZoomBeforeFs = { mode: zoomMode, scale: manualScale };
+    if (gameStageEl.requestFullscreen) {
+      gameStageEl.requestFullscreen();
+    } else if (gameStageEl.webkitRequestFullscreen) {
+      gameStageEl.webkitRequestFullscreen();
+    }
+  }
+}
+
+function isEditableTarget(target) {
+  if (!target || !target.tagName) return false;
+  var tag = target.tagName.toUpperCase();
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON';
+}
+
+function setupZoomControls() {
+  gameStageEl = document.getElementById('GameStage');
+  scaleFrameEl = document.getElementById('ScaleFrame');
+  contentDivEl = document.getElementById('ContentDiv');
+  zoomControlsEl = document.getElementById('ZoomControls');
+  zoomOutBtn = document.getElementById('ZoomOutBtn');
+  zoomInBtn = document.getElementById('ZoomInBtn');
+  zoomValueBtn = document.getElementById('ZoomValueBtn');
+  zoomFitBtn = document.getElementById('ZoomFitBtn');
+  fullscreenBtn = document.getElementById('FullscreenBtn');
+  zoomPresetBtns = zoomControlsEl ? zoomControlsEl.querySelectorAll('.zoom-preset') : [];
+
+  function blurOnMouse(btn, fn) {
+    if (!btn) return;
+    btn.addEventListener('click', function(e) {
+      if (e && e.detail > 0) this.blur();
+      fn();
+    });
+  }
+
+  blurOnMouse(zoomOutBtn, function() { stepZoom(-SCALE_STEP); });
+  blurOnMouse(zoomInBtn, function() { stepZoom(SCALE_STEP); });
+  blurOnMouse(zoomValueBtn, function() { setManualZoom(1); });
+  blurOnMouse(zoomFitBtn, setFitZoom);
+
+  for (var i = 0; i < zoomPresetBtns.length; i++) {
+    (function(btn) {
+      blurOnMouse(btn, function() {
+        setManualZoom(parseFloat(btn.getAttribute('data-scale')));
+      });
+    })(zoomPresetBtns[i]);
+  }
+
+  var fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (fullscreenBtn) {
+    if (!fsSupported) {
+      fullscreenBtn.style.display = 'none';
+    } else {
+      blurOnMouse(fullscreenBtn, toggleFullscreen);
+    }
+  }
+
+  function handleFullscreenChange() {
+    if (!getFullscreenElement() && savedZoomBeforeFs) {
+      zoomMode = savedZoomBeforeFs.mode;
+      manualScale = savedZoomBeforeFs.scale;
+      savedZoomBeforeFs = null;
+    }
+    applyScale();
+    requestAnimationFrame(applyScale);
+  }
+  document.addEventListener('fullscreenchange', handleFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+  window.addEventListener('keydown', function(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || isEditableTarget(e.target)) {
+      return;
+    }
+    if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') {
+      e.preventDefault();
+      stepZoom(SCALE_STEP);
+    } else if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') {
+      e.preventDefault();
+      stepZoom(-SCALE_STEP);
+    } else if (e.key === '0' || e.code === 'Numpad0') {
+      e.preventDefault();
+      setManualZoom(1);
+    }
+  });
 }
 
 function savePreviousState() {
@@ -763,7 +1114,6 @@ function setupView(view) {
 
 function bodyload() {
   var contentDiv = document.getElementById('GameContentDiv');
-  var wrapperDiv = document.getElementById('ContentDiv');
 
   // Create Render objects
   canvas = document.createElement('canvas');
@@ -788,6 +1138,7 @@ function bodyload() {
   menuDiv.style.width = '750px';
   menuDiv.style.height = '375px';
   menuDiv.style.background = "#ca6 url('sky2.jpg') no-repeat";
+  menuDiv.style.backgroundSize = '750px 301px';
   contentDiv.appendChild(menuDiv);
 
   // Create options menu div
@@ -845,14 +1196,11 @@ function bodyload() {
   redSlimeImage = new Image();
   redSlimeImage.src = 'slime175red.png';
 
-  window.addEventListener('resize', function() {
-    syncCanvasResolution();
-    if (gameState === GAME_STATE_RUNNING) {
-      renderGame(accumulator / FIXED_STEP_MS);
-    } else if (gameState === GAME_STATE_POINT_PAUSE) {
-      renderEndOfPoint();
-    }
-  });
+  setupZoomControls();
+  loadSavedZoom();
+  applyScale();
+
+  window.addEventListener('resize', applyScale);
 
   document.addEventListener('visibilitychange', function() {
     if (document.hidden) {
@@ -868,39 +1216,41 @@ function bodyload() {
     }
   });
 
-  wrapperDiv.addEventListener('contentvisibilityautostatechange', function(event) {
-    isOffscreen = !!event.skipped;
-    if (isOffscreen) {
-      lastTimestamp = 0;
-      fpsFrames = 0;
-      fpsLastSample = 0;
-      stopLoop();
-    } else if (gameState === GAME_STATE_RUNNING && !document.hidden) {
-      lastTimestamp = 0;
-      fpsFrames = 0;
-      fpsLastSample = 0;
-      startLoop();
-    }
-  });
-
-  if (!('contentVisibility' in document.documentElement.style) && 'IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function(entries) {
-      for (var i = 0; i < entries.length; i++) {
-        isOffscreen = !entries[i].isIntersecting;
-        if (isOffscreen) {
-          lastTimestamp = 0;
-          fpsFrames = 0;
-          fpsLastSample = 0;
-          stopLoop();
-        } else if (gameState === GAME_STATE_RUNNING && !document.hidden) {
-          lastTimestamp = 0;
-          fpsFrames = 0;
-          fpsLastSample = 0;
-          startLoop();
-        }
+  if (scaleFrameEl) {
+    scaleFrameEl.addEventListener('contentvisibilityautostatechange', function(event) {
+      isOffscreen = !!event.skipped;
+      if (isOffscreen) {
+        lastTimestamp = 0;
+        fpsFrames = 0;
+        fpsLastSample = 0;
+        stopLoop();
+      } else if (gameState === GAME_STATE_RUNNING && !document.hidden) {
+        lastTimestamp = 0;
+        fpsFrames = 0;
+        fpsLastSample = 0;
+        startLoop();
       }
-    }, { rootMargin: '200px' });
-    observer.observe(wrapperDiv);
+    });
+
+    if (!('contentVisibility' in document.documentElement.style) && 'IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function(entries) {
+        for (var i = 0; i < entries.length; i++) {
+          isOffscreen = !entries[i].isIntersecting;
+          if (isOffscreen) {
+            lastTimestamp = 0;
+            fpsFrames = 0;
+            fpsLastSample = 0;
+            stopLoop();
+          } else if (gameState === GAME_STATE_RUNNING && !document.hidden) {
+            lastTimestamp = 0;
+            fpsFrames = 0;
+            fpsLastSample = 0;
+            startLoop();
+          }
+        }
+      }, { rootMargin: '200px' });
+      observer.observe(scaleFrameEl);
+    }
   }
 
   toInitialMenu();
@@ -1016,28 +1366,48 @@ function hideOptions() {
 }
 </script>
 </head>
-<body onload="bodyload()" style="text-align:center;">
+<body onload="bodyload()">
 
-<div id="ContentDiv" style="position:relative;margin:15px auto;width:750px;height:375px;content-visibility:auto;contain-intrinsic-size:750px 375px;">
-  <div id="GameContentDiv" style="position:relative;width:750px;height:375px;"></div>
-  <div id="OptionsDiv" style="position:absolute;top:5px;left:0;right:0;width:400px;height:360px;margin:0 auto;background:#eee;display:none;border:3px solid #ca6;z-index:10;">
-    <h2>Options</h2><hr/><br/>
-    <span class="SmallButton" onclick="hideOptions()" style="position:absolute;top:5px;right:5px;font-weight:bold;">close</span>
-    <div style="text-align:left;margin:10px;">
-      <label style="cursor:pointer;"><input id="LegacyGraphics" type="checkbox">Legacy Graphics</label>
-      <br/><br/>
-      <label style="cursor:pointer;"><input id="ShowFps" type="checkbox" checked>Show FPS</label>
-      <br/><br/>
-      <h3>Debug Options</h3><br/>
-        <label style="cursor:pointer;"><input id="PhysicsLog" type="checkbox">Enable Physics Log</label>
-      <br/><br/>
-      <h3>Cheats</h3><br/>
-        <label style="cursor:pointer;"><input id="SlowMotion" type="checkbox">Slow Motion</label>
+<div id="GameStage">
+  <div id="ScaleFrame">
+    <div id="ContentDiv">
+      <div id="GameContentDiv" style="position:relative;width:750px;height:375px;"></div>
+      <div id="OptionsDiv" style="position:absolute;top:5px;left:0;right:0;width:400px;height:360px;margin:0 auto;background:#eee;display:none;border:3px solid #ca6;z-index:10;">
+        <h2>Options</h2><hr/><br/>
+        <span class="SmallButton" onclick="hideOptions()" style="position:absolute;top:5px;right:5px;font-weight:bold;">close</span>
+        <div style="text-align:left;margin:10px;">
+          <label style="cursor:pointer;"><input id="LegacyGraphics" type="checkbox">Legacy Graphics</label>
+          <br/><br/>
+          <label style="cursor:pointer;"><input id="ShowFps" type="checkbox" checked>Show FPS</label>
+          <br/><br/>
+          <h3>Debug Options</h3><br/>
+            <label style="cursor:pointer;"><input id="PhysicsLog" type="checkbox">Enable Physics Log</label>
+          <br/><br/>
+          <h3>Cheats</h3><br/>
+            <label style="cursor:pointer;"><input id="SlowMotion" type="checkbox">Slow Motion</label>
+        </div>
+      </div>
+      <span class="SmallButton" style="position:absolute;top:350px;left:10px;z-index:5;" onclick="showOptions()">
+        Options
+      </span>
     </div>
   </div>
-  <span class="SmallButton" style="position:absolute;top:350px;left:10px;z-index:5;" onclick="showOptions()">
-    Options
-  </span>
+  <div id="ZoomControls" aria-label="Zoom controls">
+    <div class="zoom-group">
+      <button id="ZoomOutBtn" class="zoom-btn" type="button" title="Zoom out (-)">−</button>
+      <button id="ZoomValueBtn" class="zoom-btn zoom-value" type="button" title="Reset to 100% (0)">100%</button>
+      <button id="ZoomInBtn" class="zoom-btn" type="button" title="Zoom in (+)">+</button>
+    </div>
+    <div class="zoom-group">
+      <button class="zoom-btn zoom-preset" type="button" data-scale="1">1×</button>
+      <button class="zoom-btn zoom-preset" type="button" data-scale="1.5">1.5×</button>
+      <button class="zoom-btn zoom-preset" type="button" data-scale="2">2×</button>
+      <button id="ZoomFitBtn" class="zoom-btn" type="button">Fit</button>
+    </div>
+    <div class="zoom-group">
+      <button id="FullscreenBtn" class="zoom-btn" type="button">Fullscreen</button>
+    </div>
+  </div>
 </div>
 </body>
 </html>

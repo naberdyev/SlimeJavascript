@@ -2140,6 +2140,10 @@ function initRound(server) {
   slimeRight.velocityX = 0;
   slimeRight.velocityY = 0;
 
+  if (slimeAI) {
+    slimeAI.resetRound();
+  }
+
   if (typeof NeonSkin !== 'undefined') {
     NeonSkin.resetRoundEffects();
   }

@@ -31,6 +31,12 @@ function newSlimeAI(onLeft,name) {
     ballToEnemyWall   : 0, // distance from ball to the enemy's wall
     ballVXToEnemyWall : 0, // ball velocity to the enemy's wall in x direction
 
+    resetRound : function() {
+      this.state = -1;
+      this.stopMovement();
+      this.jumpSet = false;
+    },
+
     move : function () {
       this.jumpSet = false; // reset the jump
       if(this.onLeft) {

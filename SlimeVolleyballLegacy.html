@@ -275,7 +275,7 @@ body:not(.skin-neon) #GameMenu,
 body:not(.skin-neon) #PauseDiv,
 body:not(.skin-neon) #OptionsDiv {
   background:
-    linear-gradient(to top, #ca6 20%, transparent 20%),
+    linear-gradient(var(--classic-sand-top), var(--classic-sand-bottom)) bottom center / 100% 20% no-repeat,
     #ca6 url('classic-level-one.svg') top center / 100% auto no-repeat;
 }
 .options-panel {
@@ -730,6 +730,7 @@ body.skin-neon #OptionsBtn:focus-visible {
 var physicsLog = 0;
 var TWO_PI = Math.PI * 2;
 var WIN_AMOUNT = 7;
+var CLASSIC_SAND_FLOOR = ['#e6ba69', '#dfa538'];
 
 var FIXED_STEP_MS = 20;
 var MAX_FRAME_DT_MS = 100;
@@ -812,7 +813,9 @@ function newLegacySlime(onLeft, radius, color) {
       var radiusPix = this.radius * pixelsPerUnitY;
 
       if (this.img && this.img.complete && this.img.naturalWidth > 0 && !legacyGraphics) {
-        ctx.drawImage(this.img, xPix - radiusPix, yPix - 38, radiusPix * 2, 38);
+        var spriteWidth = radiusPix * 2;
+        var spriteHeight = spriteWidth * this.img.naturalHeight / this.img.naturalWidth;
+        ctx.drawImage(this.img, xPix - radiusPix, yPix - spriteHeight, spriteWidth, spriteHeight);
       } else {
         ctx.fillStyle = this.color;
         ctx.beginPath();
@@ -881,7 +884,7 @@ var pixelsPerUnitY;
 var legacySkyColor;
 var legacyGroundColor;
 var legacyBallColor;
-var newGroundColor;
+var classicFloorColors;
 var backImage;
 var currentBackImageName = '';
 var backTextColor;
@@ -890,7 +893,8 @@ var classicLevelOneImage;
 var ballImage;
 var endOfPointText;
 var greenSlimeImage;
-var redSlimeImage;
+var pinkSlimeImage;
+var opponentSlimeImages = [];
 var legacyGraphics = false;
 var showFps = true;
 var currentSkin = 'neon';
@@ -1735,7 +1739,14 @@ function rebuildBackgroundCache() {
     bgCtx.fillStyle = legacySkyColor;
     bgCtx.fillRect(0, 0, viewWidth, courtYPix);
   }
-  bgCtx.fillStyle = legacyGraphics ? legacyGroundColor : newGroundColor;
+  if (legacyGraphics) {
+    bgCtx.fillStyle = legacyGroundColor;
+  } else {
+    var floorGradient = bgCtx.createLinearGradient(0, courtYPix, 0, viewHeight);
+    floorGradient.addColorStop(0, classicFloorColors[0]);
+    floorGradient.addColorStop(1, classicFloorColors[1]);
+    bgCtx.fillStyle = floorGradient;
+  }
   bgCtx.fillRect(0, courtYPix, viewWidth, viewHeight - courtYPix);
   bgCtx.fillStyle = '#fff';
   bgCtx.fillRect(viewWidth / 2 - 2, 7 * viewHeight / 10, 4, viewHeight / 10 + 5);
@@ -2135,6 +2146,8 @@ function setupView(view) {
 
 function bodyload() {
   var contentDiv = document.getElementById('GameContentDiv');
+  document.body.style.setProperty('--classic-sand-top', CLASSIC_SAND_FLOOR[0]);
+  document.body.style.setProperty('--classic-sand-bottom', CLASSIC_SAND_FLOOR[1]);
 
   // Create Render objects
   canvas = document.createElement('canvas');
@@ -2221,10 +2234,18 @@ function bodyload() {
   localBallImage.src = 'vball.png';
 
   greenSlimeImage = new Image();
-  greenSlimeImage.src = 'slime175green.png';
+  greenSlimeImage.src = 'slime-green.png';
 
-  redSlimeImage = new Image();
-  redSlimeImage.src = 'slime175red.png';
+  pinkSlimeImage = new Image();
+  pinkSlimeImage.src = 'slime-pink.png';
+
+  if (typeof slimeAIs !== 'undefined') {
+    opponentSlimeImages = slimeAIs.map(function(opponent) {
+      var image = new Image();
+      image.src = opponent.classicSprite;
+      return image;
+    });
+  }
 
   setupZoomControls();
   setupDevControls();
@@ -2323,9 +2344,9 @@ function start(startAsOnePlayer) {
     backTextColor = slimeAIProps.backTextColor;
     legacyGroundColor = slimeAIProps.legacyGroundColor;
     legacyBallColor = slimeAIProps.legacyBallColor;
-    newGroundColor = slimeAIProps.newGroundColor;
+    classicFloorColors = slimeAIProps.classicFloor || CLASSIC_SAND_FLOOR;
 
-    slimeRight.img = null;
+    slimeRight.img = opponentSlimeImages[nextSlimeIndex];
     slimeAI = newSlimeAI(false, slimeAIProps.name);
     slimeAIProps.initAI(slimeAI);
   } else {
@@ -2335,9 +2356,9 @@ function start(startAsOnePlayer) {
     backTextColor = '#000';
     legacyGroundColor = '#888';
     legacyBallColor = '#fff';
-    newGroundColor = '#ca6';
+    classicFloorColors = CLASSIC_SAND_FLOOR;
 
-    slimeRight.img = redSlimeImage;
+    slimeRight.img = pinkSlimeImage;
     slimeAI = null;
   }
 

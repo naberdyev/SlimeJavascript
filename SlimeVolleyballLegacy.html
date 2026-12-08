@@ -266,6 +266,20 @@ input[type='checkbox'] {
 }
 #OptionsDiv {
   position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  z-index: 10;
+}
+body:not(.skin-neon) #GameMenu,
+body:not(.skin-neon) #PauseDiv,
+body:not(.skin-neon) #OptionsDiv {
+  background:
+    linear-gradient(to top, #ca6 20%, transparent 20%),
+    #ca6 url('classic-level-one.svg') top center / 100% auto no-repeat;
+}
+.options-panel {
+  position: absolute;
   top: 5px;
   left: 0;
   right: 0;
@@ -273,11 +287,10 @@ input[type='checkbox'] {
   max-height: 360px;
   margin: 0 auto;
   background: #eee;
-  display: none;
   border: 3px solid #ca6;
-  z-index: 10;
   box-sizing: border-box;
   overflow-y: auto;
+  pointer-events: auto;
   padding: 6px 8px;
 }
 .options-close {
@@ -310,6 +323,10 @@ input[type='checkbox'] {
   cursor: pointer;
   margin-bottom: 8px;
   font-size: 14px;
+}
+#TabCaptureStatus {
+  display: block;
+  margin: 4px 0 8px;
 }
 #NeonFpsBadge {
   display: none;
@@ -613,7 +630,7 @@ body.skin-neon #OptionsBtn .options-label {
 body.skin-neon #OptionsBtn .options-gear {
   display: block;
 }
-body.skin-neon #OptionsDiv {
+body.skin-neon .options-panel {
   top: 12px;
   width: 410px;
   max-height: 350px;
@@ -707,6 +724,7 @@ body.skin-neon #OptionsBtn:focus-visible {
 <script type="text/javascript" src="Input.js"></script>
 <script type="text/javascript" src="SlimeAI.js"></script>
 <script type="text/javascript" src="NeonSkin.js"></script>
+<script defer src="EnergySaverCapture.js"></script>
 <script type="text/javascript">
 
 var physicsLog = 0;
@@ -868,6 +886,7 @@ var backImage;
 var currentBackImageName = '';
 var backTextColor;
 var backImages = {};
+var classicLevelOneImage;
 var ballImage;
 var endOfPointText;
 var greenSlimeImage;
@@ -1334,14 +1353,6 @@ function updateSkinUI() {
   if (optSkinClassicBtn) optSkinClassicBtn.classList.toggle('active', !isNeon);
   if (optSkinNeonBtn) optSkinNeonBtn.classList.toggle('active', isNeon);
 
-  if (menuDiv) {
-    if (isNeon) {
-      menuDiv.style.background = 'transparent';
-    } else {
-      menuDiv.style.background = "#ca6 url('sky2.jpg') no-repeat";
-      menuDiv.style.backgroundSize = '750px 301px';
-    }
-  }
   updateDevSwatches();
   syncNeonShaderOptionUI();
 }
@@ -1712,14 +1723,19 @@ function renderPoints(targetCtx, score, initialX, xDiff) {
 
 function rebuildBackgroundCache() {
   bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!legacyGraphics && backImage && backImage.complete && backImage.naturalWidth > 0) {
+  var useLevelOneBackground = !legacyGraphics && onePlayer && currentBackImageName === 'sky' &&
+    classicLevelOneImage.complete && classicLevelOneImage.naturalWidth > 0;
+  if (useLevelOneBackground) {
+    var sourceWidth = classicLevelOneImage.naturalWidth;
+    var sourceHeight = sourceWidth * courtYPix / viewWidth;
+    bgCtx.drawImage(classicLevelOneImage, 0, 0, sourceWidth, sourceHeight, 0, 0, viewWidth, courtYPix);
+  } else if (!legacyGraphics && backImage && backImage.complete && backImage.naturalWidth > 0) {
     bgCtx.drawImage(backImage, 0, 0, viewWidth, courtYPix);
-    bgCtx.fillStyle = newGroundColor;
   } else {
     bgCtx.fillStyle = legacySkyColor;
     bgCtx.fillRect(0, 0, viewWidth, courtYPix);
-    bgCtx.fillStyle = legacyGraphics ? legacyGroundColor : newGroundColor;
   }
+  bgCtx.fillStyle = legacyGraphics ? legacyGroundColor : newGroundColor;
   bgCtx.fillRect(0, courtYPix, viewWidth, viewHeight - courtYPix);
   bgCtx.fillStyle = '#fff';
   bgCtx.fillRect(viewWidth / 2 - 2, 7 * viewHeight / 10, 4, viewHeight / 10 + 5);
@@ -1764,7 +1780,8 @@ function renderGame(alpha) {
 
     if (neonFpsBadgeEl) {
       if (showFps && currentFps > 0) {
-        neonFpsBadgeEl.textContent = currentFps + ' FPS · ' + (NeonSkin.isShadersEnabled() ? 'WebGL' : '2D');
+        var badgeText = currentFps + ' FPS · ' + (NeonSkin.isShadersEnabled() ? 'WebGL' : '2D');
+        if (neonFpsBadgeEl.textContent !== badgeText) neonFpsBadgeEl.textContent = badgeText;
         neonFpsBadgeEl.style.display = 'block';
       } else {
         neonFpsBadgeEl.style.display = 'none';
@@ -2142,11 +2159,10 @@ function bodyload() {
 
   // Create Menu Objects
   menuDiv = document.createElement('div');
+  menuDiv.id = 'GameMenu';
   setupView(menuDiv);
   menuDiv.style.width = '750px';
   menuDiv.style.height = '375px';
-  menuDiv.style.background = "#ca6 url('sky2.jpg') no-repeat";
-  menuDiv.style.backgroundSize = '750px 301px';
   contentDiv.appendChild(menuDiv);
 
   // Create options menu div
@@ -2171,6 +2187,12 @@ function bodyload() {
     }
   };
   localSkyImage.src = 'sky2.jpg';
+
+  classicLevelOneImage = new Image();
+  classicLevelOneImage.onload = function() {
+    if (onePlayer && currentBackImageName === 'sky') bgDirty = true;
+  };
+  classicLevelOneImage.src = 'classic-level-one.svg';
 
   var localCaveImage = new Image();
   localCaveImage.onload = function() {
@@ -2444,22 +2466,29 @@ function hideOptions() {
         </div>
       </div>
       <div id="OptionsDiv">
-        <h2>Options</h2><hr/>
-        <span class="SmallButton options-close" onclick="hideOptions()">close</span>
-        <div class="options-body">
-          <div class="options-skin-row">
-            <span class="options-row-label">Visual Skin</span>
-            <div class="zoom-group">
-              <button id="OptSkinClassicBtn" class="zoom-btn" type="button" data-skin="classic">Classic</button>
-              <button id="OptSkinNeonBtn" class="zoom-btn" type="button" data-skin="neon">Neon</button>
+        <div class="options-panel">
+          <h2>Options</h2><hr/>
+          <span class="SmallButton options-close" onclick="hideOptions()">close</span>
+          <div class="options-body">
+            <div class="options-skin-row">
+              <span class="options-row-label">Visual Skin</span>
+              <div class="zoom-group">
+                <button id="OptSkinClassicBtn" class="zoom-btn" type="button" data-skin="classic">Classic</button>
+                <button id="OptSkinNeonBtn" class="zoom-btn" type="button" data-skin="neon">Neon</button>
+              </div>
             </div>
+            <label class="options-check"><input id="NeonShaders" type="checkbox" checked>WebGL Shaders (Neon)</label>
+            <div id="TabCaptureOptions" hidden>
+              <button id="TabCaptureButton" class="zoom-btn" type="button"
+                      aria-describedby="TabCaptureStatus">60 FPS with Energy Saver</button>
+              <small id="TabCaptureStatus" role="status">Requires local capture of this tab, without audio.</small>
+            </div>
+            <label class="options-check"><input id="LegacyGraphics" type="checkbox">Legacy Graphics (Classic)</label>
+            <label class="options-check"><input id="ShowFps" type="checkbox" checked>Show FPS</label>
+            <h3 class="options-section-title">Debug &amp; Cheats</h3>
+            <label class="options-check"><input id="PhysicsLog" type="checkbox">Enable Physics Log</label>
+            <label class="options-check"><input id="SlowMotion" type="checkbox">Slow Motion</label>
           </div>
-          <label class="options-check"><input id="NeonShaders" type="checkbox" checked>WebGL Shaders (Neon)</label>
-          <label class="options-check"><input id="LegacyGraphics" type="checkbox">Legacy Graphics (Classic)</label>
-          <label class="options-check"><input id="ShowFps" type="checkbox" checked>Show FPS</label>
-          <h3 class="options-section-title">Debug &amp; Cheats</h3>
-          <label class="options-check"><input id="PhysicsLog" type="checkbox">Enable Physics Log</label>
-          <label class="options-check"><input id="SlowMotion" type="checkbox">Slow Motion</label>
         </div>
       </div>
       <button id="OptionsBtn" class="SmallButton" type="button" title="Options" aria-label="Options" onclick="if(event&&event.detail>0)this.blur();showOptions();">

@@ -7,6 +7,7 @@
 
   var LOGICAL_W = 750;
   var LOGICAL_H = 375;
+  var MAX_WEBGL_DPR = 2;
   var COURT_Y = 300; // 4 * 375 / 5
   var HORIZON_UV_Y = 1.0 - COURT_Y / LOGICAL_H; // 0.20 in bottom-up WebGL UVs
   var TWO_PI = Math.PI * 2;
@@ -409,6 +410,7 @@
   };
   caveBgImg.src = 'cave_neon.webp';
 
+  var requestedDpr = 1;
   var dpr = 1;
   var currentPaletteKey = 'neonCity';
   var cachedScoreLeft = -1;
@@ -448,24 +450,25 @@
     'varying vec2 vUv;',
     'uniform sampler2D uScene;',
     'uniform vec2 uTexel;',
-    'vec3 extractBright(vec2 uv) {',
-    '  if (uv.y < 0.194) return vec3(0.0);',
+    'vec3 extractBright(vec2 uv, float horizonMask) {',
     '  vec3 c = texture2D(uScene, clamp(uv, 0.0, 1.0)).rgb;',
-    '  float mx = max(max(c.r, c.g), c.b);',
-    '  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));',
-    '  float signal = max(mx, lum);',
+    '  float signal = max(max(c.r, c.g), c.b);',
     '  float knee = smoothstep(0.66, 0.98, signal);',
-    '  float horizonMask = exp(-abs(uv.y - 0.20) * 140.0);',
     '  return c * knee + c * horizonMask * 0.45;',
     '}',
     'void main() {',
-    '  vec3 sum = extractBright(vUv) * 0.227027;',
+    '  if (vUv.y < 0.194) {',
+    '    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);',
+    '    return;',
+    '  }',
+    '  float horizonMask = exp(-abs(vUv.y - 0.20) * 140.0);',
+    '  vec3 sum = extractBright(vUv, horizonMask) * 0.227027;',
     '  float o1 = 1.384615 * uTexel.x;',
     '  float o2 = 3.230769 * uTexel.x;',
-    '  sum += extractBright(vUv + vec2( o1, 0.0)) * 0.316216;',
-    '  sum += extractBright(vUv + vec2(-o1, 0.0)) * 0.316216;',
-    '  sum += extractBright(vUv + vec2( o2, 0.0)) * 0.070270;',
-    '  sum += extractBright(vUv + vec2(-o2, 0.0)) * 0.070270;',
+    '  sum += extractBright(vUv + vec2( o1, 0.0), horizonMask) * 0.316216;',
+    '  sum += extractBright(vUv + vec2(-o1, 0.0), horizonMask) * 0.316216;',
+    '  sum += extractBright(vUv + vec2( o2, 0.0), horizonMask) * 0.070270;',
+    '  sum += extractBright(vUv + vec2(-o2, 0.0), horizonMask) * 0.070270;',
     '  gl_FragColor = vec4(sum, 1.0);',
     '}'
   ].join('\n');
@@ -750,6 +753,8 @@
     glResources = {
       quadBuf: quadBuf,
       sceneTex: sceneTex,
+      sceneTexWidth: 0,
+      sceneTexHeight: 0,
       fboA: fboA,
       fboB: fboB,
       progH: progH,
@@ -2361,7 +2366,13 @@
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, r.sceneTex);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sceneCanvas);
+      if (r.sceneTexWidth !== sceneCanvas.width || r.sceneTexHeight !== sceneCanvas.height) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sceneCanvas);
+        r.sceneTexWidth = sceneCanvas.width;
+        r.sceneTexHeight = sceneCanvas.height;
+      } else {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, sceneCanvas);
+      }
     } catch (e) {
       glTainted = true;
       return false;
@@ -2444,8 +2455,16 @@
     return true;
   }
 
-  function syncCanvasDimensions() {
+  function syncRenderResolution() {
     if (!glCanvas || !fallbackCanvas) return;
+    // The composite shader and scene upload both scale with the number of pixels.
+    var nextDpr = shadersEnabled && webglSupported ? Math.min(requestedDpr, MAX_WEBGL_DPR) : requestedDpr;
+    if (dpr !== nextDpr) {
+      dpr = nextDpr;
+      cachesBuiltFor = '';
+      cachedScoreDpr = -1;
+    }
+
     var targetW = Math.round(LOGICAL_W * dpr);
     var targetH = Math.round(LOGICAL_H * dpr);
     if (sceneCanvas.width !== targetW || sceneCanvas.height !== targetH) {
@@ -2471,7 +2490,6 @@
 
   function renderInternal(frame) {
     if (!stageWrap) return;
-    syncCanvasDimensions();
     ensureStaticCaches();
 
     if (shadersEnabled && webglSupported && glResources) {
@@ -2512,15 +2530,15 @@
       stageWrap.appendChild(fallbackCanvas);
       containerEl.appendChild(stageWrap);
 
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
-      syncCanvasDimensions();
-
+      requestedDpr = Math.min(window.devicePixelRatio || 1, 3);
       webglSupported = initWebGL();
+      syncRenderResolution();
       if (glCanvas) {
         glCanvas.addEventListener('webglcontextlost', function(e) {
           e.preventDefault();
           webglSupported = false;
           shadersEnabled = false;
+          syncRenderResolution();
           syncActiveCanvas();
         });
       }
@@ -2563,17 +2581,13 @@
     },
 
     setDpr: function(nextDpr) {
-      var capped = Math.max(1, Math.min(nextDpr || 1, 3));
-      if (Math.abs(dpr - capped) > 0.01) {
-        dpr = capped;
-        cachesBuiltFor = '';
-        cachedScoreDpr = -1;
-        syncCanvasDimensions();
-      }
+      requestedDpr = Math.max(1, Math.min(nextDpr || 1, 3));
+      syncRenderResolution();
     },
 
     setShadersEnabled: function(enabled) {
       shadersEnabled = webglSupported ? !!enabled : false;
+      syncRenderResolution();
       syncActiveCanvas();
       return shadersEnabled;
     },

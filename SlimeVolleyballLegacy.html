@@ -897,6 +897,7 @@ var greenSlimeImage;
 var pinkSlimeImage;
 var opponentSlimeImages = [];
 var emptyScoreMarker;
+var whiteScoreMarker;
 var earnedScoreMarker;
 var legacyGraphics = false;
 var showFps = true;
@@ -1709,11 +1710,12 @@ function stepPhysics() {
 }
 
 function renderPoints(targetCtx, score, initialX, xDiff) {
-  if (!legacyGraphics && emptyScoreMarker.complete && emptyScoreMarker.naturalWidth &&
+  var emptyMarker = currentBackImageName === 'cave' ? whiteScoreMarker : emptyScoreMarker;
+  if (!legacyGraphics && emptyMarker.complete && emptyMarker.naturalWidth &&
       earnedScoreMarker.complete && earnedScoreMarker.naturalWidth) {
     var size = CLASSIC_SCORE_MARKER_SIZE;
     for (var slot = 0; slot < WIN_AMOUNT; slot++) {
-      var marker = slot < score ? earnedScoreMarker : emptyScoreMarker;
+      var marker = slot < score ? earnedScoreMarker : emptyMarker;
       targetCtx.drawImage(marker, initialX + slot * xDiff - size / 2, 25 - size / 2, size, size);
     }
     return;
@@ -2253,9 +2255,10 @@ function bodyload() {
   localBallImage.onload = function() {
     ballImage = this;
   };
-  localBallImage.src = 'vball.png';
+  localBallImage.src = 'volleyball.svg';
 
   emptyScoreMarker = loadScoreMarker('score-empty.svg');
+  whiteScoreMarker = loadScoreMarker('score-empty-white.svg');
   earnedScoreMarker = loadScoreMarker('score-earned.svg');
 
   greenSlimeImage = new Image();

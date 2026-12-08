@@ -730,6 +730,7 @@ body.skin-neon #OptionsBtn:focus-visible {
 var physicsLog = 0;
 var TWO_PI = Math.PI * 2;
 var WIN_AMOUNT = 7;
+var CLASSIC_SCORE_MARKER_SIZE = 26;
 var CLASSIC_SAND_FLOOR = ['#e6ba69', '#dfa538'];
 
 var FIXED_STEP_MS = 20;
@@ -895,6 +896,8 @@ var endOfPointText;
 var greenSlimeImage;
 var pinkSlimeImage;
 var opponentSlimeImages = [];
+var emptyScoreMarker;
+var earnedScoreMarker;
 var legacyGraphics = false;
 var showFps = true;
 var currentSkin = 'neon';
@@ -1706,6 +1709,16 @@ function stepPhysics() {
 }
 
 function renderPoints(targetCtx, score, initialX, xDiff) {
+  if (!legacyGraphics && emptyScoreMarker.complete && emptyScoreMarker.naturalWidth &&
+      earnedScoreMarker.complete && earnedScoreMarker.naturalWidth) {
+    var size = CLASSIC_SCORE_MARKER_SIZE;
+    for (var slot = 0; slot < WIN_AMOUNT; slot++) {
+      var marker = slot < score ? earnedScoreMarker : emptyScoreMarker;
+      targetCtx.drawImage(marker, initialX + slot * xDiff - size / 2, 25 - size / 2, size, size);
+    }
+    return;
+  }
+
   targetCtx.fillStyle = '#ff0';
   var x = initialX;
   for (var i = 0; i < score; i++) {
@@ -2144,6 +2157,15 @@ function setupView(view) {
   view.style.top = '0';
 }
 
+function loadScoreMarker(src) {
+  var marker = new Image();
+  marker.onload = function() {
+    bgDirty = true;
+  };
+  marker.src = src;
+  return marker;
+}
+
 function bodyload() {
   var contentDiv = document.getElementById('GameContentDiv');
   document.body.style.setProperty('--classic-sand-top', CLASSIC_SAND_FLOOR[0]);
@@ -2232,6 +2254,9 @@ function bodyload() {
     ballImage = this;
   };
   localBallImage.src = 'vball.png';
+
+  emptyScoreMarker = loadScoreMarker('score-empty.svg');
+  earnedScoreMarker = loadScoreMarker('score-earned.svg');
 
   greenSlimeImage = new Image();
   greenSlimeImage.src = 'slime-green.png';
